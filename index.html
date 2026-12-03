@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Denomination Calculator & WhatsApp Share</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-slate-100 to-indigo-50/40 pb-10 text-slate-900 antialiased">
+  <!-- Top Mobile-Style App Bar -->
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 text-white shadow-md">
+    <div class="mx-auto flex max-w-lg items-center justify-between px-4 py-3">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 backdrop-blur-xs">
+          <i data-lucide="indian-rupee" class="h-4 w-4 text-white"></i>
+        </div>
+        <h1 class="text-base font-bold tracking-tight">Denomination</h1>
+      </div>
+
+      <div class="flex items-center gap-1">
+        <button id="btn-save-entry" type="button" title="Save Tally" class="flex h-9 w-9 items-center justify-center rounded-lg text-white/90 transition hover:bg-white/20 active:scale-95">
+          <i data-lucide="save" class="h-5 w-5"></i>
+        </button>
+        <button id="btn-quick-share" type="button" title="Share on WhatsApp" class="flex h-9 w-9 items-center justify-center rounded-lg text-white/90 transition hover:bg-white/20 active:scale-95">
+          <i data-lucide="share-2" class="h-5 w-5"></i>
+        </button>
+        <button id="btn-reset-all" type="button" title="Clear All" class="flex h-9 w-9 items-center justify-center rounded-lg text-white/90 transition hover:bg-white/20 active:scale-95">
+          <i data-lucide="trash-2" class="h-5 w-5"></i>
+        </button>
+        <button id="btn-history-toggle" type="button" title="Saved History" class="relative flex h-9 w-9 items-center justify-center rounded-lg text-white/90 transition hover:bg-white/20 active:scale-95">
+          <i data-lucide="history" class="h-5 w-5"></i>
+          <span id="history-badge" class="hidden absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-extrabold text-slate-900">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-lg space-y-4 px-3 pt-3 sm:px-4">
+    <!-- Compact Summary Header Card -->
+    <section class="overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-sm">
+      <div class="space-y-2 px-4 py-3.5 text-sm">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-slate-500">Date :</span>
+          <button id="btn-toggle-meta" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100">
+            <span id="display-datetime">Thu, 3 Dec 26, 08:31 pm</span>
+            <i data-lucide="pencil" class="h-3 w-3"></i>
+          </button>
+        </div>
+
+        <!-- Collapsible Date / Time / Counter / POS Editor -->
+        <div id="meta-editor" class="hidden space-y-2.5 rounded-xl border border-indigo-100 bg-indigo-50/50 p-3 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="input-date" class="mb-1 block font-semibold text-slate-600">Date</label>
+              <input id="input-date" type="date" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-800 outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label for="input-time" class="mb-1 block font-semibold text-slate-600">Time</label>
+              <input id="input-time" type="time" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-800 outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="input-business" class="mb-1 block font-semibold text-slate-600">Counter / Name</label>
+              <input id="input-business" type="text" value="Vijaya Agencies" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-800 outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label for="select-shift" class="mb-1 block font-semibold text-slate-600">Shift / Purpose</label>
+              <select id="select-shift" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-800 outline-none focus:border-indigo-500">
+                <option value="Closing Tally">Closing Tally</option>
+                <option value="Morning Shift">Morning Shift</option>
+                <option value="Evening Shift">Evening Shift</option>
+                <option value="Bank Deposit">Bank Deposit</option>
+                <option value="Cash Handover">Cash Handover</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="input-expected" class="mb-1 block font-semibold text-slate-600">Expected POS (₹)</label>
+              <input id="input-expected" type="number" min="0" inputmode="numeric" placeholder="Optional" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-800 tabular-nums outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label for="input-remarks" class="mb-1 block font-semibold text-slate-600">Remarks</label>
+              <input id="input-remarks" type="text" placeholder="Optional note..." class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-slate-800 outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">Total Notes / Coins :</span>
+          <span id="total-pieces" class="text-sm font-bold text-slate-800 tabular-nums">0</span>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">Total Amount :</span>
+          <div class="flex items-center gap-2">
+            <span id="diff-badge" class="hidden rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums"></span>
+            <span id="grand-total" class="text-xl font-extrabold text-emerald-600 tabular-nums">₹ 0 /-</span>
+          </div>
+        </div>
+
+        <p id="amount-in-words" class="rounded-xl bg-gradient-to-r from-indigo-50 via-purple-50 to-emerald-50 px-3 py-2 text-center text-xs font-bold text-indigo-900">
+          Zero Rupees Only
+        </p>
+
+        <div id="net-collection-row" class="hidden items-center justify-between rounded-xl bg-rose-50 px-3 py-2 text-xs">
+          <span class="font-semibold text-rose-700">Expenses: <strong id="summary-expenses-total" class="tabular-nums">₹0</strong></span>
+          <span class="font-bold text-emerald-700">Total (Cash + Exp): <strong id="summary-net-collection" class="tabular-nums">₹0</strong></span>
+        </div>
+      </div>
+
+      <!-- Unified Colorful Currency Table -->
+      <div class="grid grid-cols-12 items-center bg-gradient-to-r from-indigo-600 to-emerald-600 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white">
+        <div class="col-span-4">Currency</div>
+        <div class="col-span-4 text-center">Count</div>
+        <div class="col-span-4 text-right">Amount</div>
+      </div>
+
+      <div id="denom-list" class="divide-y divide-slate-100 bg-white"></div>
+    </section>
+
+    <!-- Expenses Paid Card -->
+    <section class="overflow-hidden rounded-2xl border border-rose-100 bg-white shadow-sm">
+      <div class="flex items-center justify-between bg-gradient-to-r from-rose-500 to-orange-500 px-4 py-2.5 text-white">
+        <div class="flex items-center gap-2">
+          <i data-lucide="receipt" class="h-4 w-4"></i>
+          <h2 class="text-xs font-bold uppercase tracking-wider">Expenses Paid</h2>
+          <span id="expenses-count-pill" class="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-bold tabular-nums">0</span>
+        </div>
+        <span id="expenses-subtotal-top" class="text-sm font-extrabold tabular-nums">₹ 0 /-</span>
+      </div>
+
+      <div class="border-b border-slate-100 bg-rose-50/40 p-3">
+        <div class="grid grid-cols-12 gap-2">
+          <input id="exp-paid-to" type="text" placeholder="Paid to (Name) *" class="col-span-5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-800 outline-none focus:border-rose-400" />
+          <input id="exp-reason" type="text" placeholder="Reason" class="col-span-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-rose-400" />
+          <input id="exp-amount" type="number" min="0" inputmode="numeric" placeholder="₹ Amt *" class="col-span-2 rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs font-bold text-slate-800 tabular-nums outline-none focus:border-rose-400" />
+          <button id="btn-add-expense" type="button" class="col-span-2 inline-flex items-center justify-center rounded-lg bg-rose-600 px-2 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700 active:scale-95">
+            + Add
+          </button>
+        </div>
+      </div>
+
+      <div id="expenses-list" class="divide-y divide-slate-100"></div>
+    </section>
+
+    <!-- WhatsApp Sharing Options Card -->
+    <section id="whatsapp-section" class="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm">
+      <div class="flex items-center justify-between bg-gradient-to-r from-[#128C7E] to-[#25D366] px-4 py-2.5 text-white">
+        <div class="flex items-center gap-2">
+          <i data-lucide="message-circle" class="h-4 w-4"></i>
+          <h2 class="text-xs font-bold uppercase tracking-wider">WhatsApp Share</h2>
+        </div>
+      </div>
+
+      <div class="space-y-3 p-4">
+        <!-- Format Tabs -->
+        <div class="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
+          <button type="button" data-format="detailed" class="format-tab rounded-lg bg-white px-2 py-1.5 text-xs font-semibold text-slate-900 shadow-xs transition">Detailed</button>
+          <button type="button" data-format="compact" class="format-tab rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-600 transition">Compact</button>
+          <button type="button" data-format="table" class="format-tab rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-600 transition">Table</button>
+        </div>
+
+        <!-- Toggles -->
+        <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-600">
+          <label class="inline-flex cursor-pointer items-center gap-1.5">
+            <input id="opt-include-words" type="checkbox" checked class="h-3.5 w-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            <span>Amount in words</span>
+          </label>
+          <label class="inline-flex cursor-pointer items-center gap-1.5">
+            <input id="opt-include-zeros" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            <span>Show zero rows</span>
+          </label>
+        </div>
+
+        <!-- Phone + Quick Contacts -->
+        <div>
+          <div class="mb-1 flex items-center justify-between">
+            <label for="input-phone" class="text-[11px] font-semibold text-slate-500">WhatsApp Number (optional)</label>
+            <button id="btn-save-contact" type="button" class="text-[11px] font-bold text-emerald-600 hover:text-emerald-700">+ Save Contact</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">+91</span>
+              <input id="input-phone" type="tel" inputmode="numeric" maxlength="15" placeholder="Blank = choose in WhatsApp" class="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-10 pr-3 text-xs font-medium text-slate-800 outline-none focus:border-emerald-500 focus:bg-white" />
+            </div>
+            <button id="btn-clear-phone" type="button" title="Clear number" class="hidden rounded-lg border border-slate-200 p-2 text-slate-400 hover:bg-slate-50">
+              <i data-lucide="x" class="h-4 w-4"></i>
+            </button>
+          </div>
+          <div id="saved-contacts-list" class="mt-2 flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Preview -->
+        <pre id="wa-preview" class="max-h-44 overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-[#efeae2] p-3 font-sans text-xs leading-relaxed text-slate-800"></pre>
+
+        <!-- Action Buttons -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btn-share-wa" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#25D366] px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#1ebe5d] active:scale-[0.98]">
+            <i data-lucide="send" class="h-4 w-4"></i>
+            <span>Send WhatsApp</span>
+          </button>
+          <button id="btn-copy-msg" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.98]">
+            <i data-lucide="copy" class="h-4 w-4"></i>
+            <span>Copy Text</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- History Modal -->
+  <div id="history-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+    <div class="flex max-h-[85vh] w-full max-w-md flex-col rounded-2xl bg-white shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3.5">
+        <div class="flex items-center gap-2">
+          <i data-lucide="history" class="h-5 w-5 text-indigo-600"></i>
+          <h3 class="text-sm font-bold text-slate-900">Saved Cash Tallies</h3>
+        </div>
+        <button id="btn-close-history" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div id="history-list" class="flex-1 space-y-2.5 overflow-y-auto p-4"></div>
+    </div>
+  </div>
+
+  <!-- Save Contact Modal -->
+  <div id="contact-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
+      <h3 class="text-sm font-bold text-slate-900">Save Quick WhatsApp Contact</h3>
+      <div class="mt-3 space-y-2.5">
+        <div>
+          <label for="contact-name" class="mb-1 block text-xs font-medium text-slate-600">Name / Label</label>
+          <input id="contact-name" type="text" placeholder="e.g. Owner, Cashier" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label for="contact-number" class="mb-1 block text-xs font-medium text-slate-600">10-Digit Mobile Number</label>
+          <input id="contact-number" type="tel" inputmode="numeric" placeholder="e.g. 9876543210" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs outline-none focus:border-emerald-500" />
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="btn-cancel-contact" type="button" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600">Cancel</button>
+        <button id="btn-confirm-contact" type="button" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white opacity-0 shadow-lg transition-all duration-200"></div>
+
+  <script>
+    (function () {
+      const DENOMS = [
+        { value: 2000, label: '₹ 2,000', badgeClass: 'bg-fuchsia-100 text-fuchsia-800 border-fuchsia-300', rowAccent: 'focus-within:bg-fuchsia-50/30' },
+        { value: 500,  label: '₹ 500',   badgeClass: 'bg-stone-200 text-stone-800 border-stone-300',     rowAccent: 'focus-within:bg-stone-50/60' },
+        { value: 200,  label: '₹ 200',   badgeClass: 'bg-orange-100 text-orange-800 border-orange-300',  rowAccent: 'focus-within:bg-orange-50/30' },
+        { value: 100,  label: '₹ 100',   badgeClass: 'bg-violet-100 text-violet-800 border-violet-300',  rowAccent: 'focus-within:bg-violet-50/30' },
+        { value: 50,   label: '₹ 50',    badgeClass: 'bg-cyan-100 text-cyan-800 border-cyan-300',        rowAccent: 'focus-within:bg-cyan-50/30' },
+        { value: 20,   label: '₹ 20',    badgeClass: 'bg-lime-100 text-lime-800 border-lime-300',        rowAccent: 'focus-within:bg-lime-50/30' },
+        { value: 10,   label: '₹ 10',    badgeClass: 'bg-amber-100 text-amber-800 border-amber-300',     rowAccent: 'focus-within:bg-amber-50/30' },
+        { value: 5,    label: '₹ 5',     badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300', rowAccent: 'focus-within:bg-emerald-50/30' },
+        { value: 2,    label: '₹ 2',     badgeClass: 'bg-sky-100 text-sky-800 border-sky-300',           rowAccent: 'focus-within:bg-sky-50/30' },
+        { value: 1,    label: '₹ 1',     badgeClass: 'bg-rose-100 text-rose-800 border-rose-300',        rowAccent: 'focus-within:bg-rose-50/30' }
+      ];
+
+      const STORAGE_KEYS = {
+        STATE: 'vijaya_denom_simple_v2',
+        HISTORY: 'vijaya_denom_history_v1',
+        CONTACTS: 'vijaya_denom_contacts_v1'
+      };
+
+      function todayISO() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function nowTimeHHMM() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function formatDisplayDateTime(isoDate, hhmm) {
+        let datePart = isoDate || '';
+        if (isoDate && isoDate.includes('-')) {
+          const [y, m, day] = isoDate.split('-').map(Number);
+          const d = new Date(y, m - 1, day);
+          datePart = d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: '2-digit' });
+        }
+        let timePart = '';
+        if (hhmm && hhmm.includes(':')) {
+          const [hStr, mStr] = hhmm.split(':');
+          let h = parseInt(hStr, 10);
+          const min = parseInt(mStr, 10);
+          if (!Number.isNaN(h) && !Number.isNaN(min)) {
+            const ampm = h >= 12 ? 'pm' : 'am';
+            h = h % 12 || 12;
+            timePart = `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')} ${ampm}`;
+          }
+        }
+        return timePart ? `${datePart}, ${timePart}` : datePart;
+      }
+
+      const state = {
+        business: 'Vijaya Agencies',
+        date: todayISO(),
+        time: nowTimeHHMM(),
+        shift: 'Closing Tally',
+        counts: { 2000: 0, 500: 0, 200: 0, 100: 0, 50: 0, 20: 0, 10: 0, 5: 0, 2: 0, 1: 0 },
+        expenses: [],
+        expected: '',
+        remarks: '',
+        format: 'detailed',
+        includeWords: true,
+        includeZeros: false,
+        phone: '',
+        history: [],
+        contacts: []
+      };
+
+      function loadStorage() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.STATE);
+          if (saved) {
+            const p = JSON.parse(saved);
+            if (p.business) state.business = p.business;
+            if (p.shift) state.shift = p.shift;
+            if (p.counts) state.counts = { ...state.counts, ...p.counts };
+            if (Array.isArray(p.expenses)) state.expenses = p.expenses;
+            if (p.expected !== undefined) state.expected = p.expected;
+            if (p.remarks !== undefined) state.remarks = p.remarks;
+            if (p.format) state.format = p.format;
+            if (typeof p.includeWords === 'boolean') state.includeWords = p.includeWords;
+            if (typeof p.includeZeros === 'boolean') state.includeZeros = p.includeZeros;
+            if (p.phone !== undefined) state.phone = p.phone;
+          }
+          const hist = localStorage.getItem(STORAGE_KEYS.HISTORY);
+          if (hist) state.history = JSON.parse(hist);
+          const contacts = localStorage.getItem(STORAGE_KEYS.CONTACTS);
+          if (contacts) state.contacts = JSON.parse(contacts);
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify({
+            business: state.business,
+            shift: state.shift,
+            counts: state.counts,
+            expenses: state.expenses,
+            expected: state.expected,
+            remarks: state.remarks,
+            format: state.format,
+            includeWords: state.includeWords,
+            includeZeros: state.includeZeros,
+            phone: state.phone
+          }));
+        } catch (e) {}
+      }
+
+      function saveHistory() {
+        try { localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history)); } catch (e) {}
+      }
+
+      function saveContacts() {
+        try { localStorage.setItem(STORAGE_KEYS.CONTACTS, JSON.stringify(state.contacts)); } catch (e) {}
+      }
+
+      function formatINR(num) {
+        return '₹' + Number(num || 0).toLocaleString('en-IN');
+      }
+
+      function formatINRSuffix(num) {
+        return '₹ ' + Number(num || 0).toLocaleString('en-IN') + ' /-';
+      }
+
+      function numberToIndianWords(num) {
+        num = Math.floor(Number(num) || 0);
+        if (num === 0) return 'Zero Rupees Only';
+        const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+          'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+        const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+        const twoDigits = (n) => n === 0 ? '' : (n < 20 ? ones[n] : tens[Math.floor(n / 10)] + (n % 10 ? ' ' + ones[n % 10] : ''));
+        const threeDigits = (n) => {
+          let r = '';
+          if (n >= 100) { r += ones[Math.floor(n / 100)] + ' Hundred'; if (n % 100) r += ' '; }
+          return r + twoDigits(n % 100);
+        };
+        let words = '';
+        const crore = Math.floor(num / 10000000); num %= 10000000;
+        const lakh = Math.floor(num / 100000); num %= 100000;
+        const thousand = Math.floor(num / 1000); num %= 1000;
+        if (crore) words += threeDigits(crore) + ' Crore ';
+        if (lakh) words += twoDigits(lakh) + ' Lakh ';
+        if (thousand) words += twoDigits(thousand) + ' Thousand ';
+        if (num) words += threeDigits(num);
+        return words.trim() + ' Rupees Only';
+      }
+
+      function computeTotals() {
+        let grandTotal = 0;
+        let totalPieces = 0;
+        DENOMS.forEach((d) => {
+          const cnt = Math.max(0, parseInt(state.counts[d.value], 10) || 0);
+          grandTotal += cnt * d.value;
+          totalPieces += cnt;
+        });
+        let expensesTotal = 0;
+        state.expenses.forEach((exp) => {
+          expensesTotal += Math.max(0, Number(exp.amount) || 0);
+        });
+        return {
+          grandTotal,
+          totalPieces,
+          expensesTotal,
+          totalAccounted: grandTotal + expensesTotal
+        };
+      }
+
+      function buildWhatsAppMessage() {
+        const totals = computeTotals();
+        const header = state.business.trim() || 'Denomination Tally';
+        const dtStr = formatDisplayDateTime(state.date, state.time);
+        const expectedVal = state.expected !== '' ? Number(state.expected) : null;
+        const diff = expectedVal !== null && !Number.isNaN(expectedVal) ? totals.totalAccounted - expectedVal : null;
+
+        let diffText = '';
+        if (diff !== null) {
+          if (diff === 0) diffText = 'Exact Match (₹0 diff)';
+          else if (diff > 0) diffText = `Excess by ${formatINR(diff)}`;
+          else diffText = `Short by ${formatINR(Math.abs(diff))}`;
+        }
+
+        if (state.format === 'compact') {
+          const lines = [
+            `*${header}*`,
+            `${dtStr} | ${state.shift}`,
+            `--------------------`,
+            `Pieces: ${totals.totalPieces}`,
+            `*Cash Total: ${formatINR(totals.grandTotal)}*`
+          ];
+          if (totals.expensesTotal > 0) {
+            lines.push(`Expenses Paid (${state.expenses.length}): ${formatINR(totals.expensesTotal)}`);
+            state.expenses.forEach((exp) => {
+              const r = exp.reason ? ` (${exp.reason})` : '';
+              lines.push(`  • ${exp.paidTo}${r}: ${formatINR(exp.amount)}`);
+            });
+            lines.push(`*Total (Cash + Exp): ${formatINR(totals.totalAccounted)}*`);
+          }
+          if (state.includeWords) lines.push(`_${numberToIndianWords(totals.grandTotal)}_`);
+          if (diff !== null) lines.push(`Expected: ${formatINR(expectedVal)} | ${diffText}`);
+          if (state.remarks.trim()) lines.push(`Note: ${state.remarks.trim()}`);
+          return lines.join('\n');
+        }
+
+        if (state.format === 'table') {
+          const lines = [
+            `*${header}*`,
+            `${dtStr} | ${state.shift}`,
+            '```',
+            'Currency  Qty      Amount',
+            '-------------------------'
+          ];
+          DENOMS.forEach((d) => {
+            const cnt = Math.max(0, parseInt(state.counts[d.value], 10) || 0);
+            if (cnt === 0 && !state.includeZeros) return;
+            lines.push(`${d.label.padEnd(9)} ${String(cnt).padStart(4)} ${formatINR(cnt * d.value).padStart(10)}`);
+          });
+          lines.push('-------------------------');
+          lines.push(`${'CASH'.padEnd(9)} ${String(totals.totalPieces).padStart(4)} ${formatINR(totals.grandTotal).padStart(10)}`);
+          lines.push('```');
+          if (totals.expensesTotal > 0) {
+            lines.push(`*Expenses Paid (${formatINR(totals.expensesTotal)}):*`);
+            state.expenses.forEach((exp) => {
+              const r = exp.reason ? ` - ${exp.reason}` : '';
+              lines.push(`• ${exp.paidTo}${r}: *${formatINR(exp.amount)}*`);
+            });
+            lines.push(`*Total (Cash + Exp): ${formatINR(totals.totalAccounted)}*`);
+          }
+          if (state.includeWords) lines.push(`_${numberToIndianWords(totals.grandTotal)}_`);
+          if (diff !== null) lines.push(`*Expected:* ${formatINR(expectedVal)} (${diffText})`);
+          if (state.remarks.trim()) lines.push(`*Note:* ${state.remarks.trim()}`);
+          return lines.join('\n');
+        }
+
+        // Detailed
+        const lines = [
+          `*${header}*`,
+          `Date: ${dtStr} | ${state.shift}`,
+          ``
+        ];
+        DENOMS.forEach((d) => {
+          const cnt = Math.max(0, parseInt(state.counts[d.value], 10) || 0);
+          if (cnt === 0 && !state.includeZeros) return;
+          lines.push(`${d.label} × ${cnt} = *${formatINR(cnt * d.value)}*`);
+        });
+        lines.push(``);
+        lines.push(`*Grand Total: ${formatINR(totals.grandTotal)}* (${totals.totalPieces} pcs)`);
+        if (state.includeWords) lines.push(`_${numberToIndianWords(totals.grandTotal)}_`);
+        if (totals.expensesTotal > 0) {
+          lines.push(``);
+          lines.push(`*Expenses Paid:*`);
+          state.expenses.forEach((exp) => {
+            const r = exp.reason ? ` (${exp.reason})` : '';
+            lines.push(`• ${exp.paidTo}${r}: *${formatINR(exp.amount)}*`);
+          });
+          lines.push(`Expenses Total: ${formatINR(totals.expensesTotal)}`);
+          lines.push(`*Total (Cash + Expenses): ${formatINR(totals.totalAccounted)}*`);
+        }
+        if (diff !== null) lines.push(`Expected: ${formatINR(expectedVal)} | *${diffText}*`);
+        if (state.remarks.trim()) lines.push(`Remarks: ${state.remarks.trim()}`);
+        return lines.join('\n');
+      }
+
+      function renderDenomRows() {
+        const container = document.getElementById('denom-list');
+        container.innerHTML = DENOMS.map((d) => {
+          const cnt = Math.max(0, parseInt(state.counts[d.value], 10) || 0);
+          const sub = cnt * d.value;
+          return `
+            <div class="grid grid-cols-12 items-center px-4 py-2 transition ${d.rowAccent}">
+              <div class="col-span-4 flex items-center">
+                <span class="inline-flex min-w-[68px] items-center justify-center rounded-lg border px-2 py-1 text-xs font-extrabold tabular-nums ${d.badgeClass}">
+                  ${d.label}
+                </span>
+              </div>
+              <div class="col-span-4 flex items-center justify-center">
+                <div class="flex w-28 items-center border-b-2 border-slate-300 pb-0.5 transition focus-within:border-indigo-600">
+                  <span class="mr-1.5 text-xs font-bold text-slate-400">×</span>
+                  <input type="number" min="0" inputmode="numeric" data-val="${d.value}" value="${cnt === 0 ? '' : cnt}" placeholder="0" class="denom-input w-full bg-transparent text-center text-sm font-bold text-slate-900 tabular-nums outline-none" />
+                  <button type="button" data-clear-row="${d.value}" title="Clear row" class="ml-1 text-xs text-slate-300 hover:text-rose-500 ${cnt > 0 ? '' : 'invisible'}">✕</button>
+                </div>
+              </div>
+              <div class="col-span-4 text-right">
+                <span id="sub-${d.value}" class="text-sm font-bold tabular-nums ${sub > 0 ? 'text-indigo-700' : 'text-slate-400'}">
+                  ${formatINRSuffix(sub)}
+                </span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function updateSummariesOnly() {
+        const totals = computeTotals();
+
+        DENOMS.forEach((d) => {
+          const cnt = Math.max(0, parseInt(state.counts[d.value], 10) || 0);
+          const sub = cnt * d.value;
+          const el = document.getElementById(`sub-${d.value}`);
+          if (el) {
+            el.textContent = formatINRSuffix(sub);
+            el.className = `text-sm font-bold tabular-nums ${sub > 0 ? 'text-indigo-700' : 'text-slate-400'}`;
+          }
+          const clrBtn = document.querySelector(`button[data-clear-row="${d.value}"]`);
+          if (clrBtn) clrBtn.classList.toggle('invisible', cnt === 0);
+        });
+
+        document.getElementById('display-datetime').textContent = formatDisplayDateTime(state.date, state.time);
+        document.getElementById('total-pieces').textContent = totals.totalPieces;
+        document.getElementById('grand-total').textContent = formatINRSuffix(totals.grandTotal);
+        document.getElementById('amount-in-words').textContent = numberToIndianWords(totals.grandTotal);
+
+        document.getElementById('expenses-count-pill').textContent = state.expenses.length;
+        document.getElementById('expenses-subtotal-top').textContent = formatINRSuffix(totals.expensesTotal);
+        document.getElementById('summary-expenses-total').textContent = formatINR(totals.expensesTotal);
+        document.getElementById('summary-net-collection').textContent = formatINR(totals.totalAccounted);
+
+        const netRow = document.getElementById('net-collection-row');
+        netRow.classList.toggle('hidden', totals.expensesTotal === 0);
+        netRow.classList.toggle('flex', totals.expensesTotal > 0);
+
+        const diffBadge = document.getElementById('diff-badge');
+        if (state.expected !== '' && !Number.isNaN(Number(state.expected))) {
+          const diff = totals.totalAccounted - Number(state.expected);
+          diffBadge.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-700', 'bg-amber-100', 'text-amber-800', 'bg-rose-100', 'text-rose-700');
+          if (diff === 0) {
+            diffBadge.textContent = 'Exact ✓';
+            diffBadge.classList.add('bg-emerald-100', 'text-emerald-700');
+          } else if (diff > 0) {
+            diffBadge.textContent = `+${formatINR(diff)}`;
+            diffBadge.classList.add('bg-amber-100', 'text-amber-800');
+          } else {
+            diffBadge.textContent = `-${formatINR(Math.abs(diff))}`;
+            diffBadge.classList.add('bg-rose-100', 'text-rose-700');
+          }
+        } else {
+          diffBadge.classList.add('hidden');
+        }
+
+        document.getElementById('wa-preview').textContent = buildWhatsAppMessage();
+        saveState();
+      }
+
+      function renderExpenses() {
+        const list = document.getElementById('expenses-list');
+        if (state.expenses.length === 0) {
+          list.innerHTML = `<div class="px-4 py-3 text-center text-xs text-slate-400">No expenses added yet.</div>`;
+          return;
+        }
+        list.innerHTML = state.expenses.map((exp, idx) => `
+          <div class="flex items-center justify-between gap-2 px-4 py-2">
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-xs font-bold text-slate-800">${escapeHTML(exp.paidTo)}</p>
+              ${exp.reason ? `<p class="truncate text-[11px] text-slate-500">${escapeHTML(exp.reason)}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold text-rose-600 tabular-nums">${formatINRSuffix(exp.amount)}</span>
+              <button type="button" data-exp-del="${idx}" class="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+                <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+        lucide.createIcons({ attrs: { 'stroke-width': 2 } });
+      }
+
+      function renderContacts() {
+        const container = document.getElementById('saved-contacts-list');
+        if (state.contacts.length === 0) { container.innerHTML = ''; return; }
+        container.innerHTML = state.contacts.map((c, idx) => `
+          <div class="inline-flex items-center overflow-hidden rounded-full border border-emerald-200 bg-emerald-50 text-xs">
+            <button type="button" data-contact-idx="${idx}" class="px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-100">${escapeHTML(c.name)}</button>
+            <button type="button" data-contact-del="${idx}" class="border-l border-emerald-200 px-1.5 py-1 text-emerald-600 hover:bg-rose-50 hover:text-rose-600">×</button>
+          </div>
+        `).join('');
+      }
+
+      function renderHistory() {
+        const badge = document.getElementById('history-badge');
+        badge.textContent = state.history.length;
+        badge.classList.toggle('hidden', state.history.length === 0);
+
+        const list = document.getElementById('history-list');
+        if (state.history.length === 0) {
+          list.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">No saved tallies yet. Tap the Save icon at the top to save one.</div>`;
+          return;
+        }
+        list.innerHTML = state.history.map((item, idx) => `
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-slate-900">${escapeHTML(item.business)}</p>
+                <p class="text-[11px] text-slate-500">${escapeHTML(formatDisplayDateTime(item.date, item.time))} · ${escapeHTML(item.shift)}</p>
+              </div>
+              <p class="text-sm font-extrabold text-emerald-600 tabular-nums">${formatINR(item.grandTotal)}</p>
+            </div>
+            <div class="mt-2.5 flex flex-wrap gap-2">
+              <button type="button" data-hist-load="${idx}" class="rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100">Load</button>
+              <button type="button" data-hist-wa="${idx}" class="rounded-lg bg-[#25D366] px-2.5 py-1 text-[11px] font-semibold text-white">WhatsApp</button>
+              <button type="button" data-hist-del="${idx}" class="ml-auto rounded-lg px-2 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50">Delete</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function escapeHTML(str) {
+        return String(str || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-4');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('opacity-100', 'translate-y-0');
+          el.classList.add('opacity-0', 'translate-y-4');
+        }, 2000);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        }
+        fallbackCopy(text);
+        return Promise.resolve();
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function openWhatsApp(msg, phoneRaw) {
+        const digits = String(phoneRaw || '').replace(/\D/g, '');
+        let target = '';
+        if (digits.length === 10) target = '91' + digits;
+        else if (digits.length > 10) target = digits;
+        const url = target ? `https://wa.me/${target}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+
+      function syncInputsFromState() {
+        document.getElementById('input-business').value = state.business;
+        document.getElementById('input-date').value = state.date;
+        document.getElementById('input-time').value = state.time;
+        document.getElementById('select-shift').value = state.shift;
+        document.getElementById('input-expected').value = state.expected;
+        document.getElementById('input-remarks').value = state.remarks;
+        document.getElementById('opt-include-words').checked = state.includeWords;
+        document.getElementById('opt-include-zeros').checked = state.includeZeros;
+        document.getElementById('input-phone').value = state.phone;
+        document.getElementById('btn-clear-phone').classList.toggle('hidden', !state.phone);
+        document.querySelectorAll('.format-tab').forEach((btn) => {
+          const active = btn.dataset.format === state.format;
+          btn.classList.toggle('bg-white', active);
+          btn.classList.toggle('text-slate-900', active);
+          btn.classList.toggle('shadow-xs', active);
+          btn.classList.toggle('text-slate-600', !active);
+        });
+      }
+
+      function initEvents() {
+        const denomList = document.getElementById('denom-list');
+        denomList.addEventListener('input', (e) => {
+          const input = e.target.closest('input.denom-input');
+          if (!input) return;
+          state.counts[input.dataset.val] = Math.max(0, parseInt(input.value, 10) || 0);
+          updateSummariesOnly();
+        });
+
+        denomList.addEventListener('click', (e) => {
+          const clr = e.target.closest('button[data-clear-row]');
+          if (!clr) return;
+          const val = clr.dataset.clearRow;
+          state.counts[val] = 0;
+          const inp = denomList.querySelector(`input[data-val="${val}"]`);
+          if (inp) { inp.value = ''; inp.focus(); }
+          updateSummariesOnly();
+        });
+
+        denomList.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            const inputs = Array.from(denomList.querySelectorAll('input.denom-input'));
+            const idx = inputs.indexOf(e.target);
+            if (idx === -1) return;
+            if (e.key === 'Enter' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              if (inputs[idx + 1]) inputs[idx + 1].focus();
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              if (inputs[idx - 1]) inputs[idx - 1].focus();
+            }
+          }
+        });
+
+        document.getElementById('btn-toggle-meta').addEventListener('click', () => {
+          document.getElementById('meta-editor').classList.toggle('hidden');
+        });
+
+        document.getElementById('input-date').addEventListener('change', (e) => { state.date = e.target.value; updateSummariesOnly(); });
+        document.getElementById('input-time').addEventListener('change', (e) => { state.time = e.target.value; updateSummariesOnly(); });
+        document.getElementById('input-business').addEventListener('input', (e) => { state.business = e.target.value; updateSummariesOnly(); });
+        document.getElementById('select-shift').addEventListener('change', (e) => { state.shift = e.target.value; updateSummariesOnly(); });
+        document.getElementById('input-expected').addEventListener('input', (e) => { state.expected = e.target.value; updateSummariesOnly(); });
+        document.getElementById('input-remarks').addEventListener('input', (e) => { state.remarks = e.target.value; updateSummariesOnly(); });
+
+        function addExpenseFromInputs() {
+          const paidToEl = document.getElementById('exp-paid-to');
+          const reasonEl = document.getElementById('exp-reason');
+          const amountEl = document.getElementById('exp-amount');
+          const paidTo = paidToEl.value.trim();
+          const reason = reasonEl.value.trim();
+          const amount = Math.max(0, parseFloat(amountEl.value) || 0);
+          if (!paidTo || amount <= 0) { showToast('Enter name & valid amount'); return; }
+          state.expenses.push({ paidTo, reason, amount });
+          paidToEl.value = ''; reasonEl.value = ''; amountEl.value = '';
+          paidToEl.focus();
+          renderExpenses();
+          updateSummariesOnly();
+          showToast(`Added expense: ${paidTo}`);
+        }
+
+        document.getElementById('btn-add-expense').addEventListener('click', addExpenseFromInputs);
+        ['exp-paid-to', 'exp-reason', 'exp-amount'].forEach((id) => {
+          document.getElementById(id).addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); addExpenseFromInputs(); }
+          });
+        });
+
+        document.getElementById('expenses-list').addEventListener('click', (e) => {
+          const delBtn = e.target.closest('button[data-exp-del]');
+          if (!delBtn) return;
+          state.expenses.splice(Number(delBtn.dataset.expDel), 1);
+          renderExpenses();
+          updateSummariesOnly();
+        });
+
+        document.querySelectorAll('.format-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.format = btn.dataset.format;
+            syncInputsFromState();
+            updateSummariesOnly();
+          });
+        });
+
+        document.getElementById('opt-include-words').addEventListener('change', (e) => { state.includeWords = e.target.checked; updateSummariesOnly(); });
+        document.getElementById('opt-include-zeros').addEventListener('change', (e) => { state.includeZeros = e.target.checked; updateSummariesOnly(); });
+
+        document.getElementById('input-phone').addEventListener('input', (e) => {
+          state.phone = e.target.value;
+          document.getElementById('btn-clear-phone').classList.toggle('hidden', !state.phone);
+          saveState();
+        });
+        document.getElementById('btn-clear-phone').addEventListener('click', () => {
+          state.phone = '';
+          document.getElementById('input-phone').value = '';
+          document.getElementById('btn-clear-phone').classList.add('hidden');
+          saveState();
+        });
+
+        document.getElementById('btn-share-wa').addEventListener('click', () => {
+          openWhatsApp(buildWhatsAppMessage(), state.phone);
+          showToast('Opening WhatsApp...');
+        });
+        document.getElementById('btn-quick-share').addEventListener('click', () => {
+          openWhatsApp(buildWhatsAppMessage(), state.phone);
+          showToast('Opening WhatsApp...');
+        });
+        document.getElementById('btn-copy-msg').addEventListener('click', () => {
+          copyText(buildWhatsAppMessage()).then(() => showToast('Copied to clipboard!'));
+        });
+
+        document.getElementById('btn-reset-all').addEventListener('click', () => {
+          Object.keys(state.counts).forEach((k) => { state.counts[k] = 0; });
+          state.expenses = [];
+          state.expected = '';
+          state.remarks = '';
+          syncInputsFromState();
+          renderDenomRows();
+          renderExpenses();
+          updateSummariesOnly();
+          showToast('Cleared all entries');
+        });
+
+        document.getElementById('btn-save-entry').addEventListener('click', () => {
+          const totals = computeTotals();
+          if (totals.grandTotal === 0 && totals.expensesTotal === 0) {
+            showToast('Enter a count or expense first');
+            return;
+          }
+          state.history.unshift({
+            business: state.business.trim() || 'Denomination',
+            date: state.date,
+            time: state.time,
+            shift: state.shift,
+            counts: { ...state.counts },
+            expenses: state.expenses.map((x) => ({ ...x })),
+            expected: state.expected,
+            remarks: state.remarks,
+            grandTotal: totals.grandTotal,
+            message: buildWhatsAppMessage()
+          });
+          if (state.history.length > 30) state.history.pop();
+          saveHistory();
+          renderHistory();
+          showToast('Saved to History');
+        });
+
+        const historyModal = document.getElementById('history-modal');
+        document.getElementById('btn-history-toggle').addEventListener('click', () => {
+          renderHistory();
+          historyModal.classList.remove('hidden');
+          historyModal.classList.add('flex');
+        });
+        document.getElementById('btn-close-history').addEventListener('click', () => {
+          historyModal.classList.add('hidden');
+          historyModal.classList.remove('flex');
+        });
+        historyModal.addEventListener('click', (e) => {
+          if (e.target === historyModal) { historyModal.classList.add('hidden'); historyModal.classList.remove('flex'); }
+        });
+
+        document.getElementById('history-list').addEventListener('click', (e) => {
+          const loadBtn = e.target.closest('button[data-hist-load]');
+          const waBtn = e.target.closest('button[data-hist-wa]');
+          const delBtn = e.target.closest('button[data-hist-del]');
+          if (loadBtn) {
+            const item = state.history[Number(loadBtn.dataset.histLoad)];
+            if (!item) return;
+            state.business = item.business;
+            state.date = item.date;
+            state.time = item.time || nowTimeHHMM();
+            state.shift = item.shift;
+            if (item.counts) {
+              state.counts = { ...state.counts, ...item.counts };
+            } else if (item.notes || item.coins) {
+              Object.keys(state.counts).forEach((k) => { state.counts[k] = 0; });
+              if (item.notes) Object.keys(item.notes).forEach((k) => { state.counts[k] = item.notes[k]; });
+              if (item.coins) Object.keys(item.coins).forEach((k) => { state.counts[k] = (state.counts[k] || 0) + item.coins[k]; });
+            }
+            state.expenses = Array.isArray(item.expenses) ? item.expenses.map((x) => ({ ...x })) : [];
+            state.expected = item.expected || '';
+            state.remarks = item.remarks || '';
+            syncInputsFromState();
+            renderDenomRows();
+            renderExpenses();
+            updateSummariesOnly();
+            historyModal.classList.add('hidden');
+            historyModal.classList.remove('flex');
+            showToast('Loaded saved tally');
+          } else if (waBtn) {
+            const item = state.history[Number(waBtn.dataset.histWa)];
+            if (item) openWhatsApp(item.message, state.phone);
+          } else if (delBtn) {
+            state.history.splice(Number(delBtn.dataset.histDel), 1);
+            saveHistory();
+            renderHistory();
+          }
+        });
+
+        const contactModal = document.getElementById('contact-modal');
+        document.getElementById('btn-save-contact').addEventListener('click', () => {
+          document.getElementById('contact-name').value = '';
+          document.getElementById('contact-number').value = state.phone || '';
+          contactModal.classList.remove('hidden');
+          contactModal.classList.add('flex');
+        });
+        document.getElementById('btn-cancel-contact').addEventListener('click', () => {
+          contactModal.classList.add('hidden');
+          contactModal.classList.remove('flex');
+        });
+        contactModal.addEventListener('click', (e) => {
+          if (e.target === contactModal) { contactModal.classList.add('hidden'); contactModal.classList.remove('flex'); }
+        });
+        document.getElementById('btn-confirm-contact').addEventListener('click', () => {
+          const name = document.getElementById('contact-name').value.trim();
+          const num = document.getElementById('contact-number').value.replace(/\D/g, '');
+          if (!name || num.length < 10) { showToast('Enter name & valid 10-digit number'); return; }
+          state.contacts.push({ name, phone: num });
+          saveContacts();
+          renderContacts();
+          state.phone = num;
+          syncInputsFromState();
+          saveState();
+          contactModal.classList.add('hidden');
+          contactModal.classList.remove('flex');
+          showToast(`Saved ${name}`);
+        });
+
+        document.getElementById('saved-contacts-list').addEventListener('click', (e) => {
+          const pick = e.target.closest('button[data-contact-idx]');
+          const del = e.target.closest('button[data-contact-del]');
+          if (pick) {
+            const c = state.contacts[Number(pick.dataset.contactIdx)];
+            if (!c) return;
+            state.phone = c.phone;
+            syncInputsFromState();
+            saveState();
+            showToast(`Selected ${c.name}`);
+          } else if (del) {
+            state.contacts.splice(Number(del.dataset.contactDel), 1);
+            saveContacts();
+            renderContacts();
+          }
+        });
+      }
+
+      loadStorage();
+      syncInputsFromState();
+      renderDenomRows();
+      renderExpenses();
+      renderContacts();
+      renderHistory();
+      updateSummariesOnly();
+      initEvents();
+      lucide.createIcons({ attrs: { 'stroke-width': 2 } });
+    })();
+  </script>
+</body>
+</html>
