@@ -3,292 +3,541 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Denomination Calculator & WhatsApp Share</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>Denomination Calculator (Offline &amp; WhatsApp)</title>
   <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --indigo: #4f46e5;
+      --purple: #9333ea;
+      --emerald: #059669;
+      --rose: #e11d48;
+      --wa: #25D366;
+      --wa-biz: #075E54;
+    }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
-    }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
       margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #f1f5f9 0%, #eef2ff 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 40px;
+      -webkit-font-smoothing: antialiased;
     }
-    input[type="number"] {
-      -moz-appearance: textfield;
+    button, input, select { font-family: inherit; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(90deg, #4f46e5 0%, #9333ea 55%, #c026d3 100%);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(79, 70, 229, 0.25);
     }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
+    .topbar-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px;
+    }
+    .brand-title { font-size: 16px; font-weight: 700; margin: 0; line-height: 1.2; }
+    .brand-sub { font-size: 10px; opacity: 0.85; font-weight: 500; }
+    .top-actions { display: flex; align-items: center; gap: 4px; }
+    .icon-btn {
+      position: relative;
+      width: 36px; height: 36px; border: 0; border-radius: 10px;
+      background: transparent; color: #fff; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.2); }
+    .icon-btn:active { transform: scale(0.95); }
+    .badge-count {
+      position: absolute; top: 3px; right: 3px;
+      min-width: 16px; height: 16px; padding: 0 4px;
+      border-radius: 999px; background: #fbbf24; color: #0f172a;
+      font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Main Container */
+    .container { max-width: 520px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--card); border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+      overflow: hidden;
+    }
+
+    /* Summary */
+    .summary-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .label-muted { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .meta-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #eef2ff; color: #4338ca; border: 0; border-radius: 8px;
+      padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .meta-pill:hover { background: #e0e7ff; }
+    .meta-editor {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .field label { display: block; font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 3px; }
+    .field input, .field select {
+      width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid #cbd5e1;
+      font-size: 12px; background: #fff; color: var(--text); outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--indigo); }
+
+    .grand-total-val { font-size: 22px; font-weight: 800; color: var(--emerald); }
+    .words-box {
+      background: linear-gradient(90deg, #eef2ff 0%, #f5f3ff 50%, #ecfdf5 100%);
+      border-radius: 10px; padding: 8px 12px; text-align: center;
+      font-size: 12px; font-weight: 700; color: #312e81;
+    }
+    .net-box {
+      background: #fff1f2; border-radius: 10px; padding: 7px 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px;
+    }
+    .diff-badge {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    }
+    .diff-ok { background: #d1fae5; color: #065f46; }
+    .diff-plus { background: #fef3c7; color: #92400e; }
+    .diff-minus { background: #ffe4e6; color: #9f1239; }
+
+    /* Quick Tally Chips */
+    .quick-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 2px 0;
+    }
+    .quick-bar::-webkit-scrollbar { display: none; }
+    .quick-chip {
+      flex-shrink: 0; border: 1px solid #cbd5e1; background: #fff; color: #475569;
+      border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .quick-chip.active {
+      background: #4f46e5; border-color: #4f46e5; color: #fff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    }
+    .quick-save-chip {
+      flex-shrink: 0; border: 1px solid #10b981; background: #ecfdf5; color: #047857;
+      border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 700;
+      cursor: pointer; margin-left: auto;
+    }
+    .quick-save-chip:hover { background: #d1fae5; }
+
+    /* Optional 2000 toggle strip */
+    .opt-strip {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 16px; background: #f8fafc; border-top: 1px solid #f1f5f9;
+      font-size: 12px;
+    }
+    .chk-label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; color: #334155; }
+    .chk-label input { width: 15px; height: 15px; accent-color: #4f46e5; cursor: pointer; }
+
+    /* Currency Table */
+    .table-head {
+      display: grid; grid-template-columns: 4fr 4fr 4fr; align-items: center;
+      padding: 10px 16px;
+      background: linear-gradient(90deg, #4f46e5 0%, #059669 100%);
+      color: #fff; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .denom-row {
+      display: grid; grid-template-columns: 4fr 4fr 4fr; align-items: center;
+      padding: 8px 16px; border-top: 1px solid #f1f5f9; transition: background 0.15s;
+    }
+    .denom-row:focus-within { background: #f8fafc; }
+    .denom-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 68px; padding: 5px 8px; border-radius: 8px; border: 1px solid;
+      font-size: 12px; font-weight: 800;
+    }
+    /* Indian Currency Colors */
+    .c-2000 { background: #fae8ff; color: #86198f; border-color: #f0abfc; }
+    .c-500  { background: #e7e5e4; color: #292524; border-color: #d6d3d1; }
+    .c-200  { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
+    .c-100  { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+    .c-50   { background: #cffafe; color: #155e75; border-color: #67e8f9; }
+    .c-20   { background: #ecfccb; color: #3f6212; border-color: #bef264; }
+    .c-10   { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .c-5    { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+    .c-2    { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
+    .c-1    { background: #ffe4e6; color: #9f1239; border-color: #fda4af; }
+
+    .count-wrap {
+      display: flex; align-items: center; justify-content: center;
+      width: 108px; margin: 0 auto; border-bottom: 2px solid #cbd5e1; padding-bottom: 2px;
+    }
+    .count-wrap:focus-within { border-color: #4f46e5; }
+    .mul-sign { font-size: 12px; font-weight: 700; color: #94a3b8; margin-right: 4px; }
+    .denom-input {
+      width: 100%; border: 0; background: transparent; text-align: center;
+      font-size: 15px; font-weight: 700; color: var(--text); outline: none;
+    }
+    .row-clr {
+      border: 0; background: transparent; color: #cbd5e1; font-size: 12px;
+      cursor: pointer; padding: 0 2px;
+    }
+    .row-clr:hover { color: var(--rose); }
+    .invisible { visibility: hidden; }
+    .amt-cell { text-align: right; font-size: 14px; font-weight: 700; color: #94a3b8; }
+    .amt-cell.active { color: #4338ca; }
+
+    /* Expenses Card */
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px; color: #fff; font-size: 12px; font-weight: 700;
+    }
+    .exp-head { background: linear-gradient(90deg, #f43f5e 0%, #f97316 100%); }
+    .wa-head { background: linear-gradient(90deg, #075E54 0%, #25D366 100%); }
+    .exp-form {
+      padding: 10px 12px; background: #fff1f2; border-bottom: 1px solid #ffe4e6;
+      display: grid; grid-template-columns: 5fr 3fr 2.5fr 2fr; gap: 6px;
+    }
+    .exp-form input {
+      width: 100%; padding: 7px 8px; border-radius: 8px; border: 1px solid #fecdd3;
+      font-size: 12px; background: #fff; outline: none;
+    }
+    .exp-form input:focus { border-color: var(--rose); }
+    .btn-add-exp {
+      border: 0; border-radius: 8px; background: var(--rose); color: #fff;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-add-exp:hover { background: #be123c; }
+    .exp-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 16px; border-top: 1px solid #f1f5f9;
+    }
+    .exp-empty { padding: 12px 16px; text-align: center; font-size: 12px; color: #94a3b8; }
+
+    /* WhatsApp Card */
+    .wa-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #f1f5f9; padding: 4px; border-radius: 10px; }
+    .tab-btn {
+      border: 0; background: transparent; border-radius: 8px; padding: 6px;
+      font-size: 12px; font-weight: 600; color: #475569; cursor: pointer;
+    }
+    .tab-btn.active { background: #fff; color: #0f172a; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .phone-row { display: flex; align-items: center; gap: 6px; }
+    .phone-box { position: relative; flex: 1; }
+    .phone-prefix { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 700; color: #94a3b8; }
+    .phone-box input {
+      width: 100%; padding: 8px 10px 8px 36px; border-radius: 8px;
+      border: 1px solid #cbd5e1; background: #f8fafc; font-size: 12px; outline: none;
+    }
+    .phone-box input:focus { border-color: var(--emerald); background: #fff; }
+    .contacts-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .contact-chip {
+      display: inline-flex; align-items: center; border-radius: 999px;
+      border: 1px solid #a7f3d0; background: #ecfdf5; overflow: hidden; font-size: 11px;
+    }
+    .contact-chip button { border: 0; background: transparent; cursor: pointer; padding: 4px 8px; font-weight: 600; color: #065f46; }
+    .contact-chip .del { border-left: 1px solid #a7f3d0; padding: 4px 6px; color: #059669; }
+    .wa-preview {
+      margin: 0; max-height: 170px; overflow-y: auto; white-space: pre-wrap;
+      background: #efeae2; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 10px 12px; font-family: inherit; font-size: 12px; line-height: 1.45;
+    }
+    .share-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-wa, .btn-wa-biz, .btn-copy {
+      border: 0; border-radius: 10px; padding: 10px 12px;
+      font-size: 12px; font-weight: 700; color: #fff; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-wa { background: #25D366; }
+    .btn-wa:hover { background: #1ebe5d; }
+    .btn-wa-biz { background: #075E54; }
+    .btn-wa-biz:hover { background: #054c44; }
+    .btn-copy { grid-column: span 2; background: #0f172a; }
+    .btn-copy:hover { background: #1e293b; }
+
+    /* Modals & Toast */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 50; background: rgba(15, 23, 42, 0.5);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      width: 100%; max-width: 420px; max-height: 85vh; background: #fff;
+      border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .modal-head {
+      padding: 12px 16px; border-bottom: 1px solid #e2e8f0;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .hist-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(16px);
+      background: #0f172a; color: #fff; padding: 8px 16px; border-radius: 10px;
+      font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none;
+      transition: all 0.2s; z-index: 60; box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 420px) {
+      .exp-form { grid-template-columns: 1fr 1fr; }
+      .exp-form input:first-child { grid-column: span 2; }
     }
   </style>
 </head>
-<body class="min-h-screen bg-gradient-to-b from-slate-100 to-indigo-50/40 pb-10 text-slate-900 antialiased">
-  <!-- Top Mobile-Style App Bar -->
-  <header class="sticky top-0 z-30 bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 text-white shadow-md">
-    <div class="mx-auto flex max-w-lg items-center justify-between px-4 py-3">
-      <div class="flex items-center gap-2.5">
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 backdrop-blur-xs">
-          <i data-lucide="indian-rupee" class="h-4 w-4 text-white"></i>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">₹</div>
+        <div>
+          <h1 class="brand-title">Denomination</h1>
+          <div class="brand-sub">Offline Cash &amp; Expenses Tally</div>
         </div>
-        <h1 class="text-base font-bold tracking-tight">Denomination</h1>
       </div>
 
-      <div class="flex items-center gap-1">
-        <button id="btn-save-entry" type="button" title="Save Tally" class="flex h-9 w-9 items-center justify-center rounded-lg text-white/90 transition hover:bg-white/20 active:scale-95">
-          <i data-lucide="save" class="h-5 w-5"></i>
+      <div class="top-actions">
+        <button id="btn-save-entry" type="button" class="icon-btn" title="Save Tally">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
         </button>
-        <button id="btn-quick-share" type="button" title="Share on WhatsApp" class="flex h-9 w-9 items-center justify-center rounded-lg text-white/90 transition hover:bg-white/20 active:scale-95">
-          <i data-lucide="share-2" class="h-5 w-5"></i>
+        <button id="btn-quick-share" type="button" class="icon-btn" title="Share on WhatsApp">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
         </button>
-        <button id="btn-reset-all" type="button" title="Clear All" class="flex h-9 w-9 items-center justify-center rounded-lg text-white/90 transition hover:bg-white/20 active:scale-95">
-          <i data-lucide="trash-2" class="h-5 w-5"></i>
+        <button id="btn-reset-all" type="button" class="icon-btn" title="Clear All">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
         </button>
-        <button id="btn-history-toggle" type="button" title="Saved History" class="relative flex h-9 w-9 items-center justify-center rounded-lg text-white/90 transition hover:bg-white/20 active:scale-95">
-          <i data-lucide="history" class="h-5 w-5"></i>
-          <span id="history-badge" class="hidden absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-extrabold text-slate-900">0</span>
+        <button id="btn-history-toggle" type="button" class="icon-btn" title="Saved History">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          <span id="history-badge" class="badge-count hidden">0</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="mx-auto max-w-lg space-y-4 px-3 pt-3 sm:px-4">
-    <!-- Compact Summary Header Card -->
-    <section class="overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-sm">
-      <div class="space-y-2 px-4 py-3.5 text-sm">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-medium text-slate-500">Date :</span>
-          <button id="btn-toggle-meta" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100">
-            <span id="display-datetime">Thu, 3 Dec 26, 08:31 pm</span>
-            <i data-lucide="pencil" class="h-3 w-3"></i>
+  <main class="container">
+    <!-- Quick Add Closing Tally & Shift Chips -->
+    <div class="quick-bar" aria-label="Quick tally options">
+      <button type="button" class="quick-chip active" data-shift="Closing Tally">Closing Tally</button>
+      <button type="button" class="quick-chip" data-shift="Morning Shift">Morning</button>
+      <button type="button" class="quick-chip" data-shift="Evening Shift">Evening</button>
+      <button type="button" class="quick-chip" data-shift="Bank Deposit">Bank Deposit</button>
+      <button type="button" class="quick-chip" data-shift="Cash Handover">Handover</button>
+      <button id="btn-quick-save-closing" type="button" class="quick-save-chip">+ Quick Save</button>
+    </div>
+
+    <!-- Summary + Currency Table Card -->
+    <section class="card">
+      <div class="summary-body">
+        <div class="row-between">
+          <span class="label-muted">Date :</span>
+          <button id="btn-toggle-meta" type="button" class="meta-pill">
+            <span id="display-datetime"></span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
           </button>
         </div>
 
-        <!-- Collapsible Date / Time / Counter / POS Editor -->
-        <div id="meta-editor" class="hidden space-y-2.5 rounded-xl border border-indigo-100 bg-indigo-50/50 p-3 text-xs">
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label for="input-date" class="mb-1 block font-semibold text-slate-600">Date</label>
-              <input id="input-date" type="date" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-800 outline-none focus:border-indigo-500" />
-            </div>
-            <div>
-              <label for="input-time" class="mb-1 block font-semibold text-slate-600">Time</label>
-              <input id="input-time" type="time" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-800 outline-none focus:border-indigo-500" />
-            </div>
+        <div id="meta-editor" class="meta-editor hidden">
+          <div class="field">
+            <label for="input-date">Date</label>
+            <input id="input-date" type="date" />
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label for="input-business" class="mb-1 block font-semibold text-slate-600">Counter / Name</label>
-              <input id="input-business" type="text" value="Vijaya Agencies" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-800 outline-none focus:border-indigo-500" />
-            </div>
-            <div>
-              <label for="select-shift" class="mb-1 block font-semibold text-slate-600">Shift / Purpose</label>
-              <select id="select-shift" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-800 outline-none focus:border-indigo-500">
-                <option value="Closing Tally">Closing Tally</option>
-                <option value="Morning Shift">Morning Shift</option>
-                <option value="Evening Shift">Evening Shift</option>
-                <option value="Bank Deposit">Bank Deposit</option>
-                <option value="Cash Handover">Cash Handover</option>
-              </select>
-            </div>
+          <div class="field">
+            <label for="input-time">Time</label>
+            <input id="input-time" type="time" />
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label for="input-expected" class="mb-1 block font-semibold text-slate-600">Expected POS (₹)</label>
-              <input id="input-expected" type="number" min="0" inputmode="numeric" placeholder="Optional" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-800 tabular-nums outline-none focus:border-indigo-500" />
-            </div>
-            <div>
-              <label for="input-remarks" class="mb-1 block font-semibold text-slate-600">Remarks</label>
-              <input id="input-remarks" type="text" placeholder="Optional note..." class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-slate-800 outline-none focus:border-indigo-500" />
-            </div>
+          <div class="field">
+            <label for="input-business">Counter / Name</label>
+            <input id="input-business" type="text" value="Vijaya Agencies" />
+          </div>
+          <div class="field">
+            <label for="select-shift">Shift / Tally</label>
+            <select id="select-shift">
+              <option value="Closing Tally">Closing Tally</option>
+              <option value="Morning Shift">Morning Shift</option>
+              <option value="Evening Shift">Evening Shift</option>
+              <option value="Bank Deposit">Bank Deposit</option>
+              <option value="Cash Handover">Cash Handover</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="input-expected">Expected POS (₹)</label>
+            <input id="input-expected" type="number" min="0" inputmode="numeric" placeholder="Optional" />
+          </div>
+          <div class="field">
+            <label for="input-remarks">Remarks</label>
+            <input id="input-remarks" type="text" placeholder="Optional note" />
           </div>
         </div>
 
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500">Total Notes / Coins :</span>
-          <span id="total-pieces" class="text-sm font-bold text-slate-800 tabular-nums">0</span>
+        <div class="row-between">
+          <span class="label-muted">Total Notes / Coins :</span>
+          <span id="total-pieces" class="tabular" style="font-weight:700;font-size:14px;">0</span>
         </div>
 
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500">Total Amount :</span>
-          <div class="flex items-center gap-2">
-            <span id="diff-badge" class="hidden rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums"></span>
-            <span id="grand-total" class="text-xl font-extrabold text-emerald-600 tabular-nums">₹ 0 /-</span>
+        <div class="row-between">
+          <span class="label-muted">Total Amount :</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="diff-badge" class="diff-badge hidden"></span>
+            <span id="grand-total" class="grand-total-val tabular">₹ 0 /-</span>
           </div>
         </div>
 
-        <p id="amount-in-words" class="rounded-xl bg-gradient-to-r from-indigo-50 via-purple-50 to-emerald-50 px-3 py-2 text-center text-xs font-bold text-indigo-900">
-          Zero Rupees Only
-        </p>
+        <div id="amount-in-words" class="words-box">Zero Rupees Only</div>
 
-        <div id="net-collection-row" class="hidden items-center justify-between rounded-xl bg-rose-50 px-3 py-2 text-xs">
-          <span class="font-semibold text-rose-700">Expenses: <strong id="summary-expenses-total" class="tabular-nums">₹0</strong></span>
-          <span class="font-bold text-emerald-700">Total (Cash + Exp): <strong id="summary-net-collection" class="tabular-nums">₹0</strong></span>
+        <div id="net-collection-row" class="net-box hidden">
+          <span style="color:#be123c;font-weight:600;">Expenses: <strong id="summary-expenses-total" class="tabular">₹0</strong></span>
+          <span style="color:#047857;font-weight:700;">Total (Cash + Exp): <strong id="summary-net-collection" class="tabular">₹0</strong></span>
         </div>
       </div>
 
-      <!-- Unified Colorful Currency Table -->
-      <div class="grid grid-cols-12 items-center bg-gradient-to-r from-indigo-600 to-emerald-600 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white">
-        <div class="col-span-4">Currency</div>
-        <div class="col-span-4 text-center">Count</div>
-        <div class="col-span-4 text-right">Amount</div>
+      <div class="opt-strip">
+        <label class="chk-label">
+          <input id="toggle-2000" type="checkbox" />
+          <span>Add ₹2,000 note</span>
+        </label>
+        <span style="font-size:11px;color:#64748b;font-weight:600;" id="shift-pill-label">Closing Tally</span>
       </div>
 
-      <div id="denom-list" class="divide-y divide-slate-100 bg-white"></div>
+      <div class="table-head">
+        <div>Currency</div>
+        <div style="text-align:center;">Count</div>
+        <div style="text-align:right;">Amount</div>
+      </div>
+
+      <div id="denom-list"></div>
     </section>
 
     <!-- Expenses Paid Card -->
-    <section class="overflow-hidden rounded-2xl border border-rose-100 bg-white shadow-sm">
-      <div class="flex items-center justify-between bg-gradient-to-r from-rose-500 to-orange-500 px-4 py-2.5 text-white">
-        <div class="flex items-center gap-2">
-          <i data-lucide="receipt" class="h-4 w-4"></i>
-          <h2 class="text-xs font-bold uppercase tracking-wider">Expenses Paid</h2>
-          <span id="expenses-count-pill" class="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-bold tabular-nums">0</span>
-        </div>
-        <span id="expenses-subtotal-top" class="text-sm font-extrabold tabular-nums">₹ 0 /-</span>
+    <section class="card">
+      <div class="sec-head exp-head">
+        <span>Expenses Paid (<span id="expenses-count-pill">0</span>)</span>
+        <span id="expenses-subtotal-top" class="tabular">₹ 0 /-</span>
       </div>
-
-      <div class="border-b border-slate-100 bg-rose-50/40 p-3">
-        <div class="grid grid-cols-12 gap-2">
-          <input id="exp-paid-to" type="text" placeholder="Paid to (Name) *" class="col-span-5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-800 outline-none focus:border-rose-400" />
-          <input id="exp-reason" type="text" placeholder="Reason" class="col-span-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-rose-400" />
-          <input id="exp-amount" type="number" min="0" inputmode="numeric" placeholder="₹ Amt *" class="col-span-2 rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs font-bold text-slate-800 tabular-nums outline-none focus:border-rose-400" />
-          <button id="btn-add-expense" type="button" class="col-span-2 inline-flex items-center justify-center rounded-lg bg-rose-600 px-2 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700 active:scale-95">
-            + Add
-          </button>
-        </div>
+      <div class="exp-form">
+        <input id="exp-paid-to" type="text" placeholder="Paid to (Name) *" />
+        <input id="exp-reason" type="text" placeholder="Reason" />
+        <input id="exp-amount" type="number" min="0" inputmode="numeric" placeholder="₹ Amt *" class="tabular" />
+        <button id="btn-add-expense" type="button" class="btn-add-exp">+ Add</button>
       </div>
-
-      <div id="expenses-list" class="divide-y divide-slate-100"></div>
+      <div id="expenses-list"></div>
     </section>
 
-    <!-- WhatsApp Sharing Options Card -->
-    <section id="whatsapp-section" class="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm">
-      <div class="flex items-center justify-between bg-gradient-to-r from-[#128C7E] to-[#25D366] px-4 py-2.5 text-white">
-        <div class="flex items-center gap-2">
-          <i data-lucide="message-circle" class="h-4 w-4"></i>
-          <h2 class="text-xs font-bold uppercase tracking-wider">WhatsApp Share</h2>
-        </div>
+    <!-- WhatsApp & WA Business Sharing Card -->
+    <section class="card">
+      <div class="sec-head wa-head">
+        <span>WhatsApp &amp; WA Business Share</span>
       </div>
-
-      <div class="space-y-3 p-4">
-        <!-- Format Tabs -->
-        <div class="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
-          <button type="button" data-format="detailed" class="format-tab rounded-lg bg-white px-2 py-1.5 text-xs font-semibold text-slate-900 shadow-xs transition">Detailed</button>
-          <button type="button" data-format="compact" class="format-tab rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-600 transition">Compact</button>
-          <button type="button" data-format="table" class="format-tab rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-600 transition">Table</button>
+      <div class="wa-body">
+        <div class="tabs">
+          <button type="button" data-format="detailed" class="tab-btn active">Detailed</button>
+          <button type="button" data-format="compact" class="tab-btn">Compact</button>
+          <button type="button" data-format="table" class="tab-btn">Table</button>
         </div>
 
-        <!-- Toggles -->
-        <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-600">
-          <label class="inline-flex cursor-pointer items-center gap-1.5">
-            <input id="opt-include-words" type="checkbox" checked class="h-3.5 w-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-            <span>Amount in words</span>
-          </label>
-          <label class="inline-flex cursor-pointer items-center gap-1.5">
-            <input id="opt-include-zeros" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-            <span>Show zero rows</span>
-          </label>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;">
+          <label class="chk-label"><input id="opt-include-words" type="checkbox" checked /><span>Amount in words</span></label>
+          <label class="chk-label"><input id="opt-include-zeros" type="checkbox" /><span>Show zero rows</span></label>
         </div>
 
-        <!-- Phone + Quick Contacts -->
         <div>
-          <div class="mb-1 flex items-center justify-between">
-            <label for="input-phone" class="text-[11px] font-semibold text-slate-500">WhatsApp Number (optional)</label>
-            <button id="btn-save-contact" type="button" class="text-[11px] font-bold text-emerald-600 hover:text-emerald-700">+ Save Contact</button>
+          <div class="row-between" style="margin-bottom:4px;">
+            <label for="input-phone" style="font-size:11px;font-weight:600;color:#64748b;">WhatsApp Number (optional)</label>
+            <button id="btn-save-contact" type="button" style="border:0;background:transparent;color:#059669;font-size:11px;font-weight:700;cursor:pointer;">+ Save Contact</button>
           </div>
-          <div class="flex items-center gap-2">
-            <div class="relative flex-1">
-              <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">+91</span>
-              <input id="input-phone" type="tel" inputmode="numeric" maxlength="15" placeholder="Blank = choose in WhatsApp" class="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-10 pr-3 text-xs font-medium text-slate-800 outline-none focus:border-emerald-500 focus:bg-white" />
+          <div class="phone-row">
+            <div class="phone-box">
+              <span class="phone-prefix">+91</span>
+              <input id="input-phone" type="tel" inputmode="numeric" maxlength="15" placeholder="Blank = choose in WhatsApp" />
             </div>
-            <button id="btn-clear-phone" type="button" title="Clear number" class="hidden rounded-lg border border-slate-200 p-2 text-slate-400 hover:bg-slate-50">
-              <i data-lucide="x" class="h-4 w-4"></i>
-            </button>
+            <button id="btn-clear-phone" type="button" class="hidden" style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:7px 10px;cursor:pointer;font-size:12px;">✕</button>
           </div>
-          <div id="saved-contacts-list" class="mt-2 flex flex-wrap gap-1.5"></div>
+          <div id="saved-contacts-list" class="contacts-wrap"></div>
         </div>
 
-        <!-- Preview -->
-        <pre id="wa-preview" class="max-h-44 overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-[#efeae2] p-3 font-sans text-xs leading-relaxed text-slate-800"></pre>
+        <pre id="wa-preview" class="wa-preview"></pre>
 
-        <!-- Action Buttons -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="btn-share-wa" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#25D366] px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#1ebe5d] active:scale-[0.98]">
-            <i data-lucide="send" class="h-4 w-4"></i>
-            <span>Send WhatsApp</span>
-          </button>
-          <button id="btn-copy-msg" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.98]">
-            <i data-lucide="copy" class="h-4 w-4"></i>
-            <span>Copy Text</span>
-          </button>
+        <div class="share-grid">
+          <button id="btn-share-wa" type="button" class="btn-wa">WhatsApp</button>
+          <button id="btn-share-wa-biz" type="button" class="btn-wa-biz">WA Business</button>
+          <button id="btn-copy-msg" type="button" class="btn-copy">Copy Message (Offline)</button>
         </div>
       </div>
     </section>
   </main>
 
   <!-- History Modal -->
-  <div id="history-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-    <div class="flex max-h-[85vh] w-full max-w-md flex-col rounded-2xl bg-white shadow-xl">
-      <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3.5">
-        <div class="flex items-center gap-2">
-          <i data-lucide="history" class="h-5 w-5 text-indigo-600"></i>
-          <h3 class="text-sm font-bold text-slate-900">Saved Cash Tallies</h3>
-        </div>
-        <button id="btn-close-history" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100">
-          <i data-lucide="x" class="h-5 w-5"></i>
-        </button>
+  <div id="history-modal" class="modal-bg hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong style="font-size:14px;">Saved Cash Tallies</strong>
+        <button id="btn-close-history" type="button" style="border:0;background:transparent;font-size:18px;cursor:pointer;color:#64748b;">✕</button>
       </div>
-      <div id="history-list" class="flex-1 space-y-2.5 overflow-y-auto p-4"></div>
+      <div id="history-list" class="modal-body"></div>
     </div>
   </div>
 
   <!-- Save Contact Modal -->
-  <div id="contact-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-    <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
-      <h3 class="text-sm font-bold text-slate-900">Save Quick WhatsApp Contact</h3>
-      <div class="mt-3 space-y-2.5">
-        <div>
-          <label for="contact-name" class="mb-1 block text-xs font-medium text-slate-600">Name / Label</label>
-          <input id="contact-name" type="text" placeholder="e.g. Owner, Cashier" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs outline-none focus:border-emerald-500" />
-        </div>
-        <div>
-          <label for="contact-number" class="mb-1 block text-xs font-medium text-slate-600">10-Digit Mobile Number</label>
-          <input id="contact-number" type="tel" inputmode="numeric" placeholder="e.g. 9876543210" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs outline-none focus:border-emerald-500" />
-        </div>
+  <div id="contact-modal" class="modal-bg hidden">
+    <div class="modal-card" style="max-width:340px;">
+      <div class="modal-head">
+        <strong style="font-size:14px;">Save Quick Contact</strong>
+        <button id="btn-cancel-contact" type="button" style="border:0;background:transparent;font-size:18px;cursor:pointer;color:#64748b;">✕</button>
       </div>
-      <div class="mt-4 flex justify-end gap-2">
-        <button id="btn-cancel-contact" type="button" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600">Cancel</button>
-        <button id="btn-confirm-contact" type="button" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white">Save</button>
+      <div class="modal-body">
+        <div class="field">
+          <label for="contact-name">Name / Label</label>
+          <input id="contact-name" type="text" placeholder="e.g. Owner, Cashier" />
+        </div>
+        <div class="field">
+          <label for="contact-number">10-Digit Mobile Number</label>
+          <input id="contact-number" type="tel" inputmode="numeric" placeholder="e.g. 9876543210" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button id="btn-confirm-contact" type="button" style="border:0;border-radius:8px;background:#059669;color:#fff;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;">Save Contact</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white opacity-0 shadow-lg transition-all duration-200"></div>
+  <div id="toast" class="toast"></div>
 
   <script>
     (function () {
       const DENOMS = [
-        { value: 2000, label: '₹ 2,000', badgeClass: 'bg-fuchsia-100 text-fuchsia-800 border-fuchsia-300', rowAccent: 'focus-within:bg-fuchsia-50/30' },
-        { value: 500,  label: '₹ 500',   badgeClass: 'bg-stone-200 text-stone-800 border-stone-300',     rowAccent: 'focus-within:bg-stone-50/60' },
-        { value: 200,  label: '₹ 200',   badgeClass: 'bg-orange-100 text-orange-800 border-orange-300',  rowAccent: 'focus-within:bg-orange-50/30' },
-        { value: 100,  label: '₹ 100',   badgeClass: 'bg-violet-100 text-violet-800 border-violet-300',  rowAccent: 'focus-within:bg-violet-50/30' },
-        { value: 50,   label: '₹ 50',    badgeClass: 'bg-cyan-100 text-cyan-800 border-cyan-300',        rowAccent: 'focus-within:bg-cyan-50/30' },
-        { value: 20,   label: '₹ 20',    badgeClass: 'bg-lime-100 text-lime-800 border-lime-300',        rowAccent: 'focus-within:bg-lime-50/30' },
-        { value: 10,   label: '₹ 10',    badgeClass: 'bg-amber-100 text-amber-800 border-amber-300',     rowAccent: 'focus-within:bg-amber-50/30' },
-        { value: 5,    label: '₹ 5',     badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300', rowAccent: 'focus-within:bg-emerald-50/30' },
-        { value: 2,    label: '₹ 2',     badgeClass: 'bg-sky-100 text-sky-800 border-sky-300',           rowAccent: 'focus-within:bg-sky-50/30' },
-        { value: 1,    label: '₹ 1',     badgeClass: 'bg-rose-100 text-rose-800 border-rose-300',        rowAccent: 'focus-within:bg-rose-50/30' }
+        { value: 2000, label: '₹ 2,000', cls: 'c-2000', optional: true },
+        { value: 500,  label: '₹ 500',   cls: 'c-500' },
+        { value: 200,  label: '₹ 200',   cls: 'c-200' },
+        { value: 100,  label: '₹ 100',   cls: 'c-100' },
+        { value: 50,   label: '₹ 50',    cls: 'c-50' },
+        { value: 20,   label: '₹ 20',    cls: 'c-20' },
+        { value: 10,   label: '₹ 10',    cls: 'c-10' },
+        { value: 5,    label: '₹ 5',     cls: 'c-5' },
+        { value: 2,    label: '₹ 2',     cls: 'c-2' },
+        { value: 1,    label: '₹ 1',     cls: 'c-1' }
       ];
 
       const STORAGE_KEYS = {
-        STATE: 'vijaya_denom_simple_v2',
+        STATE: 'vijaya_denom_offline_v3',
         HISTORY: 'vijaya_denom_history_v1',
         CONTACTS: 'vijaya_denom_contacts_v1'
       };
@@ -331,6 +580,7 @@
         date: todayISO(),
         time: nowTimeHHMM(),
         shift: 'Closing Tally',
+        show2000: false,
         counts: { 2000: 0, 500: 0, 200: 0, 100: 0, 50: 0, 20: 0, 10: 0, 5: 0, 2: 0, 1: 0 },
         expenses: [],
         expected: '',
@@ -350,6 +600,7 @@
             const p = JSON.parse(saved);
             if (p.business) state.business = p.business;
             if (p.shift) state.shift = p.shift;
+            if (typeof p.show2000 === 'boolean') state.show2000 = p.show2000;
             if (p.counts) state.counts = { ...state.counts, ...p.counts };
             if (Array.isArray(p.expenses)) state.expenses = p.expenses;
             if (p.expected !== undefined) state.expected = p.expected;
@@ -371,6 +622,7 @@
           localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify({
             business: state.business,
             shift: state.shift,
+            show2000: state.show2000,
             counts: state.counts,
             expenses: state.expenses,
             expected: state.expected,
@@ -391,13 +643,8 @@
         try { localStorage.setItem(STORAGE_KEYS.CONTACTS, JSON.stringify(state.contacts)); } catch (e) {}
       }
 
-      function formatINR(num) {
-        return '₹' + Number(num || 0).toLocaleString('en-IN');
-      }
-
-      function formatINRSuffix(num) {
-        return '₹ ' + Number(num || 0).toLocaleString('en-IN') + ' /-';
-      }
+      function formatINR(num) { return '₹' + Number(num || 0).toLocaleString('en-IN'); }
+      function formatINRSuffix(num) { return '₹ ' + Number(num || 0).toLocaleString('en-IN') + ' /-'; }
 
       function numberToIndianWords(num) {
         num = Math.floor(Number(num) || 0);
@@ -422,28 +669,26 @@
         return words.trim() + ' Rupees Only';
       }
 
+      function activeDenoms() {
+        return DENOMS.filter((d) => !(d.optional && !state.show2000));
+      }
+
       function computeTotals() {
         let grandTotal = 0;
         let totalPieces = 0;
-        DENOMS.forEach((d) => {
+        activeDenoms().forEach((d) => {
           const cnt = Math.max(0, parseInt(state.counts[d.value], 10) || 0);
           grandTotal += cnt * d.value;
           totalPieces += cnt;
         });
         let expensesTotal = 0;
-        state.expenses.forEach((exp) => {
-          expensesTotal += Math.max(0, Number(exp.amount) || 0);
-        });
-        return {
-          grandTotal,
-          totalPieces,
-          expensesTotal,
-          totalAccounted: grandTotal + expensesTotal
-        };
+        state.expenses.forEach((exp) => { expensesTotal += Math.max(0, Number(exp.amount) || 0); });
+        return { grandTotal, totalPieces, expensesTotal, totalAccounted: grandTotal + expensesTotal };
       }
 
       function buildWhatsAppMessage() {
         const totals = computeTotals();
+        const list = activeDenoms();
         const header = state.business.trim() || 'Denomination Tally';
         const dtStr = formatDisplayDateTime(state.date, state.time);
         const expectedVal = state.expected !== '' ? Number(state.expected) : null;
@@ -457,19 +702,10 @@
         }
 
         if (state.format === 'compact') {
-          const lines = [
-            `*${header}*`,
-            `${dtStr} | ${state.shift}`,
-            `--------------------`,
-            `Pieces: ${totals.totalPieces}`,
-            `*Cash Total: ${formatINR(totals.grandTotal)}*`
-          ];
+          const lines = [`*${header}*`, `${dtStr} | ${state.shift}`, `--------------------`, `Pieces: ${totals.totalPieces}`, `*Cash Total: ${formatINR(totals.grandTotal)}*`];
           if (totals.expensesTotal > 0) {
             lines.push(`Expenses Paid (${state.expenses.length}): ${formatINR(totals.expensesTotal)}`);
-            state.expenses.forEach((exp) => {
-              const r = exp.reason ? ` (${exp.reason})` : '';
-              lines.push(`  • ${exp.paidTo}${r}: ${formatINR(exp.amount)}`);
-            });
+            state.expenses.forEach((exp) => lines.push(`  • ${exp.paidTo}${exp.reason ? ` (${exp.reason})` : ''}: ${formatINR(exp.amount)}`));
             lines.push(`*Total (Cash + Exp): ${formatINR(totals.totalAccounted)}*`);
           }
           if (state.includeWords) lines.push(`_${numberToIndianWords(totals.grandTotal)}_`);
@@ -479,27 +715,16 @@
         }
 
         if (state.format === 'table') {
-          const lines = [
-            `*${header}*`,
-            `${dtStr} | ${state.shift}`,
-            '```',
-            'Currency  Qty      Amount',
-            '-------------------------'
-          ];
-          DENOMS.forEach((d) => {
+          const lines = [`*${header}*`, `${dtStr} | ${state.shift}`, '```', 'Currency  Qty      Amount', '-------------------------'];
+          list.forEach((d) => {
             const cnt = Math.max(0, parseInt(state.counts[d.value], 10) || 0);
             if (cnt === 0 && !state.includeZeros) return;
             lines.push(`${d.label.padEnd(9)} ${String(cnt).padStart(4)} ${formatINR(cnt * d.value).padStart(10)}`);
           });
-          lines.push('-------------------------');
-          lines.push(`${'CASH'.padEnd(9)} ${String(totals.totalPieces).padStart(4)} ${formatINR(totals.grandTotal).padStart(10)}`);
-          lines.push('```');
+          lines.push('-------------------------', `${'CASH'.padEnd(9)} ${String(totals.totalPieces).padStart(4)} ${formatINR(totals.grandTotal).padStart(10)}`, '```');
           if (totals.expensesTotal > 0) {
             lines.push(`*Expenses Paid (${formatINR(totals.expensesTotal)}):*`);
-            state.expenses.forEach((exp) => {
-              const r = exp.reason ? ` - ${exp.reason}` : '';
-              lines.push(`• ${exp.paidTo}${r}: *${formatINR(exp.amount)}*`);
-            });
+            state.expenses.forEach((exp) => lines.push(`• ${exp.paidTo}${exp.reason ? ` - ${exp.reason}` : ''}: *${formatINR(exp.amount)}*`));
             lines.push(`*Total (Cash + Exp): ${formatINR(totals.totalAccounted)}*`);
           }
           if (state.includeWords) lines.push(`_${numberToIndianWords(totals.grandTotal)}_`);
@@ -508,29 +733,18 @@
           return lines.join('\n');
         }
 
-        // Detailed
-        const lines = [
-          `*${header}*`,
-          `Date: ${dtStr} | ${state.shift}`,
-          ``
-        ];
-        DENOMS.forEach((d) => {
+        const lines = [`*${header}*`, `Date: ${dtStr} | ${state.shift}`, ``];
+        list.forEach((d) => {
           const cnt = Math.max(0, parseInt(state.counts[d.value], 10) || 0);
           if (cnt === 0 && !state.includeZeros) return;
           lines.push(`${d.label} × ${cnt} = *${formatINR(cnt * d.value)}*`);
         });
-        lines.push(``);
-        lines.push(`*Grand Total: ${formatINR(totals.grandTotal)}* (${totals.totalPieces} pcs)`);
+        lines.push(``, `*Grand Total: ${formatINR(totals.grandTotal)}* (${totals.totalPieces} pcs)`);
         if (state.includeWords) lines.push(`_${numberToIndianWords(totals.grandTotal)}_`);
         if (totals.expensesTotal > 0) {
-          lines.push(``);
-          lines.push(`*Expenses Paid:*`);
-          state.expenses.forEach((exp) => {
-            const r = exp.reason ? ` (${exp.reason})` : '';
-            lines.push(`• ${exp.paidTo}${r}: *${formatINR(exp.amount)}*`);
-          });
-          lines.push(`Expenses Total: ${formatINR(totals.expensesTotal)}`);
-          lines.push(`*Total (Cash + Expenses): ${formatINR(totals.totalAccounted)}*`);
+          lines.push(``, `*Expenses Paid:*`);
+          state.expenses.forEach((exp) => lines.push(`• ${exp.paidTo}${exp.reason ? ` (${exp.reason})` : ''}: *${formatINR(exp.amount)}*`));
+          lines.push(`Expenses Total: ${formatINR(totals.expensesTotal)}`, `*Total (Cash + Expenses): ${formatINR(totals.totalAccounted)}*`);
         }
         if (diff !== null) lines.push(`Expected: ${formatINR(expectedVal)} | *${diffText}*`);
         if (state.remarks.trim()) lines.push(`Remarks: ${state.remarks.trim()}`);
@@ -539,28 +753,20 @@
 
       function renderDenomRows() {
         const container = document.getElementById('denom-list');
-        container.innerHTML = DENOMS.map((d) => {
+        container.innerHTML = activeDenoms().map((d) => {
           const cnt = Math.max(0, parseInt(state.counts[d.value], 10) || 0);
           const sub = cnt * d.value;
           return `
-            <div class="grid grid-cols-12 items-center px-4 py-2 transition ${d.rowAccent}">
-              <div class="col-span-4 flex items-center">
-                <span class="inline-flex min-w-[68px] items-center justify-center rounded-lg border px-2 py-1 text-xs font-extrabold tabular-nums ${d.badgeClass}">
-                  ${d.label}
-                </span>
-              </div>
-              <div class="col-span-4 flex items-center justify-center">
-                <div class="flex w-28 items-center border-b-2 border-slate-300 pb-0.5 transition focus-within:border-indigo-600">
-                  <span class="mr-1.5 text-xs font-bold text-slate-400">×</span>
-                  <input type="number" min="0" inputmode="numeric" data-val="${d.value}" value="${cnt === 0 ? '' : cnt}" placeholder="0" class="denom-input w-full bg-transparent text-center text-sm font-bold text-slate-900 tabular-nums outline-none" />
-                  <button type="button" data-clear-row="${d.value}" title="Clear row" class="ml-1 text-xs text-slate-300 hover:text-rose-500 ${cnt > 0 ? '' : 'invisible'}">✕</button>
+            <div class="denom-row">
+              <div><span class="denom-pill tabular ${d.cls}">${d.label}</span></div>
+              <div>
+                <div class="count-wrap">
+                  <span class="mul-sign">×</span>
+                  <input type="number" min="0" inputmode="numeric" data-val="${d.value}" value="${cnt === 0 ? '' : cnt}" placeholder="0" class="denom-input tabular" />
+                  <button type="button" data-clear-row="${d.value}" title="Clear row" class="row-clr ${cnt > 0 ? '' : 'invisible'}">✕</button>
                 </div>
               </div>
-              <div class="col-span-4 text-right">
-                <span id="sub-${d.value}" class="text-sm font-bold tabular-nums ${sub > 0 ? 'text-indigo-700' : 'text-slate-400'}">
-                  ${formatINRSuffix(sub)}
-                </span>
-              </div>
+              <div id="sub-${d.value}" class="amt-cell tabular ${sub > 0 ? 'active' : ''}">${formatINRSuffix(sub)}</div>
             </div>
           `;
         }).join('');
@@ -568,20 +774,20 @@
 
       function updateSummariesOnly() {
         const totals = computeTotals();
-
-        DENOMS.forEach((d) => {
+        activeDenoms().forEach((d) => {
           const cnt = Math.max(0, parseInt(state.counts[d.value], 10) || 0);
           const sub = cnt * d.value;
           const el = document.getElementById(`sub-${d.value}`);
           if (el) {
             el.textContent = formatINRSuffix(sub);
-            el.className = `text-sm font-bold tabular-nums ${sub > 0 ? 'text-indigo-700' : 'text-slate-400'}`;
+            el.className = `amt-cell tabular ${sub > 0 ? 'active' : ''}`;
           }
           const clrBtn = document.querySelector(`button[data-clear-row="${d.value}"]`);
           if (clrBtn) clrBtn.classList.toggle('invisible', cnt === 0);
         });
 
         document.getElementById('display-datetime').textContent = formatDisplayDateTime(state.date, state.time);
+        document.getElementById('shift-pill-label').textContent = state.shift;
         document.getElementById('total-pieces').textContent = totals.totalPieces;
         document.getElementById('grand-total').textContent = formatINRSuffix(totals.grandTotal);
         document.getElementById('amount-in-words').textContent = numberToIndianWords(totals.grandTotal);
@@ -590,27 +796,15 @@
         document.getElementById('expenses-subtotal-top').textContent = formatINRSuffix(totals.expensesTotal);
         document.getElementById('summary-expenses-total').textContent = formatINR(totals.expensesTotal);
         document.getElementById('summary-net-collection').textContent = formatINR(totals.totalAccounted);
-
-        const netRow = document.getElementById('net-collection-row');
-        netRow.classList.toggle('hidden', totals.expensesTotal === 0);
-        netRow.classList.toggle('flex', totals.expensesTotal > 0);
+        document.getElementById('net-collection-row').classList.toggle('hidden', totals.expensesTotal === 0);
 
         const diffBadge = document.getElementById('diff-badge');
         if (state.expected !== '' && !Number.isNaN(Number(state.expected))) {
           const diff = totals.totalAccounted - Number(state.expected);
-          diffBadge.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-700', 'bg-amber-100', 'text-amber-800', 'bg-rose-100', 'text-rose-700');
-          if (diff === 0) {
-            diffBadge.textContent = 'Exact ✓';
-            diffBadge.classList.add('bg-emerald-100', 'text-emerald-700');
-          } else if (diff > 0) {
-            diffBadge.textContent = `+${formatINR(diff)}`;
-            diffBadge.classList.add('bg-amber-100', 'text-amber-800');
-          } else {
-            diffBadge.textContent = `-${formatINR(Math.abs(diff))}`;
-            diffBadge.classList.add('bg-rose-100', 'text-rose-700');
-          }
+          diffBadge.className = 'diff-badge tabular ' + (diff === 0 ? 'diff-ok' : (diff > 0 ? 'diff-plus' : 'diff-minus'));
+          diffBadge.textContent = diff === 0 ? 'Exact ✓' : (diff > 0 ? `+${formatINR(diff)}` : `-${formatINR(Math.abs(diff))}`);
         } else {
-          diffBadge.classList.add('hidden');
+          diffBadge.className = 'diff-badge hidden';
         }
 
         document.getElementById('wa-preview').textContent = buildWhatsAppMessage();
@@ -620,33 +814,30 @@
       function renderExpenses() {
         const list = document.getElementById('expenses-list');
         if (state.expenses.length === 0) {
-          list.innerHTML = `<div class="px-4 py-3 text-center text-xs text-slate-400">No expenses added yet.</div>`;
+          list.innerHTML = `<div class="exp-empty">No expenses added yet.</div>`;
           return;
         }
         list.innerHTML = state.expenses.map((exp, idx) => `
-          <div class="flex items-center justify-between gap-2 px-4 py-2">
-            <div class="min-w-0 flex-1">
-              <p class="truncate text-xs font-bold text-slate-800">${escapeHTML(exp.paidTo)}</p>
-              ${exp.reason ? `<p class="truncate text-[11px] text-slate-500">${escapeHTML(exp.reason)}</p>` : ''}
+          <div class="exp-item">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:12px;font-weight:700;color:#1e293b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(exp.paidTo)}</div>
+              ${exp.reason ? `<div style="font-size:11px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(exp.reason)}</div>` : ''}
             </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-extrabold text-rose-600 tabular-nums">${formatINRSuffix(exp.amount)}</span>
-              <button type="button" data-exp-del="${idx}" class="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
-                <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
-              </button>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="tabular" style="font-size:12px;font-weight:800;color:#e11d48;">${formatINRSuffix(exp.amount)}</span>
+              <button type="button" data-exp-del="${idx}" style="border:0;background:transparent;color:#94a3b8;cursor:pointer;font-size:14px;">✕</button>
             </div>
           </div>
         `).join('');
-        lucide.createIcons({ attrs: { 'stroke-width': 2 } });
       }
 
       function renderContacts() {
         const container = document.getElementById('saved-contacts-list');
         if (state.contacts.length === 0) { container.innerHTML = ''; return; }
         container.innerHTML = state.contacts.map((c, idx) => `
-          <div class="inline-flex items-center overflow-hidden rounded-full border border-emerald-200 bg-emerald-50 text-xs">
-            <button type="button" data-contact-idx="${idx}" class="px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-100">${escapeHTML(c.name)}</button>
-            <button type="button" data-contact-del="${idx}" class="border-l border-emerald-200 px-1.5 py-1 text-emerald-600 hover:bg-rose-50 hover:text-rose-600">×</button>
+          <div class="contact-chip">
+            <button type="button" data-contact-idx="${idx}">${escapeHTML(c.name)}</button>
+            <button type="button" data-contact-del="${idx}" class="del">×</button>
           </div>
         `).join('');
       }
@@ -658,22 +849,23 @@
 
         const list = document.getElementById('history-list');
         if (state.history.length === 0) {
-          list.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">No saved tallies yet. Tap the Save icon at the top to save one.</div>`;
+          list.innerHTML = `<div style="padding:28px 0;text-align:center;font-size:12px;color:#94a3b8;">No saved tallies yet. Tap Save or Quick Save to log one.</div>`;
           return;
         }
         list.innerHTML = state.history.map((item, idx) => `
-          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <div class="flex items-start justify-between gap-2">
+          <div class="hist-item">
+            <div class="row-between">
               <div>
-                <p class="text-xs font-bold text-slate-900">${escapeHTML(item.business)}</p>
-                <p class="text-[11px] text-slate-500">${escapeHTML(formatDisplayDateTime(item.date, item.time))} · ${escapeHTML(item.shift)}</p>
+                <div style="font-size:12px;font-weight:700;">${escapeHTML(item.business)}</div>
+                <div style="font-size:11px;color:#64748b;">${escapeHTML(formatDisplayDateTime(item.date, item.time))} · ${escapeHTML(item.shift)}</div>
               </div>
-              <p class="text-sm font-extrabold text-emerald-600 tabular-nums">${formatINR(item.grandTotal)}</p>
+              <div class="tabular" style="font-size:14px;font-weight:800;color:#059669;">${formatINR(item.grandTotal)}</div>
             </div>
-            <div class="mt-2.5 flex flex-wrap gap-2">
-              <button type="button" data-hist-load="${idx}" class="rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100">Load</button>
-              <button type="button" data-hist-wa="${idx}" class="rounded-lg bg-[#25D366] px-2.5 py-1 text-[11px] font-semibold text-white">WhatsApp</button>
-              <button type="button" data-hist-del="${idx}" class="ml-auto rounded-lg px-2 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50">Delete</button>
+            <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+              <button type="button" data-hist-load="${idx}" style="border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;">Load</button>
+              <button type="button" data-hist-wa="${idx}" style="border:0;background:#25D366;color:#fff;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;">WhatsApp</button>
+              <button type="button" data-hist-wabiz="${idx}" style="border:0;background:#075E54;color:#fff;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;">WA Business</button>
+              <button type="button" data-hist-del="${idx}" style="margin-left:auto;border:0;background:transparent;color:#e11d48;font-size:11px;font-weight:600;cursor:pointer;">Delete</button>
             </div>
           </div>
         `).join('');
@@ -687,13 +879,9 @@
       function showToast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
-        el.classList.remove('opacity-0', 'translate-y-4');
-        el.classList.add('opacity-100', 'translate-y-0');
+        el.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          el.classList.remove('opacity-100', 'translate-y-0');
-          el.classList.add('opacity-0', 'translate-y-4');
-        }, 2000);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
       }
 
       function copyText(text) {
@@ -715,13 +903,52 @@
         document.body.removeChild(ta);
       }
 
-      function openWhatsApp(msg, phoneRaw) {
+      function openWhatsApp(msg, phoneRaw, isBusiness) {
         const digits = String(phoneRaw || '').replace(/\D/g, '');
         let target = '';
         if (digits.length === 10) target = '91' + digits;
         else if (digits.length > 10) target = digits;
-        const url = target ? `https://wa.me/${target}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-        window.open(url, '_blank', 'noopener,noreferrer');
+
+        const encoded = encodeURIComponent(msg);
+        const fallbackUrl = target ? `https://wa.me/${target}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+
+        if (isBusiness && /Android/i.test(navigator.userAgent)) {
+          const phoneParam = target ? `phone=${target}&` : '';
+          const intentUrl = `intent://send?${phoneParam}text=${encoded}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=${encodeURIComponent(fallbackUrl)};end`;
+          window.location.href = intentUrl;
+          return;
+        }
+        window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      function saveCurrentTally(overrideShift) {
+        if (overrideShift) {
+          state.shift = overrideShift;
+          syncInputsFromState();
+          updateSummariesOnly();
+        }
+        const totals = computeTotals();
+        if (totals.grandTotal === 0 && totals.expensesTotal === 0) {
+          showToast('Enter a count or expense first');
+          return;
+        }
+        state.history.unshift({
+          business: state.business.trim() || 'Denomination',
+          date: state.date,
+          time: state.time,
+          shift: state.shift,
+          show2000: state.show2000,
+          counts: { ...state.counts },
+          expenses: state.expenses.map((x) => ({ ...x })),
+          expected: state.expected,
+          remarks: state.remarks,
+          grandTotal: totals.grandTotal,
+          message: buildWhatsAppMessage()
+        });
+        if (state.history.length > 30) state.history.pop();
+        saveHistory();
+        renderHistory();
+        showToast(`Saved ${state.shift}`);
       }
 
       function syncInputsFromState() {
@@ -729,18 +956,19 @@
         document.getElementById('input-date').value = state.date;
         document.getElementById('input-time').value = state.time;
         document.getElementById('select-shift').value = state.shift;
+        document.getElementById('toggle-2000').checked = state.show2000;
         document.getElementById('input-expected').value = state.expected;
         document.getElementById('input-remarks').value = state.remarks;
         document.getElementById('opt-include-words').checked = state.includeWords;
         document.getElementById('opt-include-zeros').checked = state.includeZeros;
         document.getElementById('input-phone').value = state.phone;
         document.getElementById('btn-clear-phone').classList.toggle('hidden', !state.phone);
-        document.querySelectorAll('.format-tab').forEach((btn) => {
-          const active = btn.dataset.format === state.format;
-          btn.classList.toggle('bg-white', active);
-          btn.classList.toggle('text-slate-900', active);
-          btn.classList.toggle('shadow-xs', active);
-          btn.classList.toggle('text-slate-600', !active);
+
+        document.querySelectorAll('.quick-chip').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.shift === state.shift);
+        });
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.format === state.format);
         });
       }
 
@@ -778,6 +1006,24 @@
           }
         });
 
+        document.getElementById('toggle-2000').addEventListener('change', (e) => {
+          state.show2000 = e.target.checked;
+          renderDenomRows();
+          updateSummariesOnly();
+        });
+
+        document.querySelectorAll('.quick-chip').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.shift = btn.dataset.shift;
+            syncInputsFromState();
+            updateSummariesOnly();
+          });
+        });
+
+        document.getElementById('btn-quick-save-closing').addEventListener('click', () => {
+          saveCurrentTally('Closing Tally');
+        });
+
         document.getElementById('btn-toggle-meta').addEventListener('click', () => {
           document.getElementById('meta-editor').classList.toggle('hidden');
         });
@@ -785,7 +1031,11 @@
         document.getElementById('input-date').addEventListener('change', (e) => { state.date = e.target.value; updateSummariesOnly(); });
         document.getElementById('input-time').addEventListener('change', (e) => { state.time = e.target.value; updateSummariesOnly(); });
         document.getElementById('input-business').addEventListener('input', (e) => { state.business = e.target.value; updateSummariesOnly(); });
-        document.getElementById('select-shift').addEventListener('change', (e) => { state.shift = e.target.value; updateSummariesOnly(); });
+        document.getElementById('select-shift').addEventListener('change', (e) => {
+          state.shift = e.target.value;
+          syncInputsFromState();
+          updateSummariesOnly();
+        });
         document.getElementById('input-expected').addEventListener('input', (e) => { state.expected = e.target.value; updateSummariesOnly(); });
         document.getElementById('input-remarks').addEventListener('input', (e) => { state.remarks = e.target.value; updateSummariesOnly(); });
 
@@ -820,7 +1070,7 @@
           updateSummariesOnly();
         });
 
-        document.querySelectorAll('.format-tab').forEach((btn) => {
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.format = btn.dataset.format;
             syncInputsFromState();
@@ -844,11 +1094,15 @@
         });
 
         document.getElementById('btn-share-wa').addEventListener('click', () => {
-          openWhatsApp(buildWhatsAppMessage(), state.phone);
+          openWhatsApp(buildWhatsAppMessage(), state.phone, false);
           showToast('Opening WhatsApp...');
         });
+        document.getElementById('btn-share-wa-biz').addEventListener('click', () => {
+          openWhatsApp(buildWhatsAppMessage(), state.phone, true);
+          showToast('Opening WhatsApp Business...');
+        });
         document.getElementById('btn-quick-share').addEventListener('click', () => {
-          openWhatsApp(buildWhatsAppMessage(), state.phone);
+          openWhatsApp(buildWhatsAppMessage(), state.phone, false);
           showToast('Opening WhatsApp...');
         });
         document.getElementById('btn-copy-msg').addEventListener('click', () => {
@@ -867,47 +1121,20 @@
           showToast('Cleared all entries');
         });
 
-        document.getElementById('btn-save-entry').addEventListener('click', () => {
-          const totals = computeTotals();
-          if (totals.grandTotal === 0 && totals.expensesTotal === 0) {
-            showToast('Enter a count or expense first');
-            return;
-          }
-          state.history.unshift({
-            business: state.business.trim() || 'Denomination',
-            date: state.date,
-            time: state.time,
-            shift: state.shift,
-            counts: { ...state.counts },
-            expenses: state.expenses.map((x) => ({ ...x })),
-            expected: state.expected,
-            remarks: state.remarks,
-            grandTotal: totals.grandTotal,
-            message: buildWhatsAppMessage()
-          });
-          if (state.history.length > 30) state.history.pop();
-          saveHistory();
-          renderHistory();
-          showToast('Saved to History');
-        });
+        document.getElementById('btn-save-entry').addEventListener('click', () => saveCurrentTally());
 
         const historyModal = document.getElementById('history-modal');
         document.getElementById('btn-history-toggle').addEventListener('click', () => {
           renderHistory();
           historyModal.classList.remove('hidden');
-          historyModal.classList.add('flex');
         });
-        document.getElementById('btn-close-history').addEventListener('click', () => {
-          historyModal.classList.add('hidden');
-          historyModal.classList.remove('flex');
-        });
-        historyModal.addEventListener('click', (e) => {
-          if (e.target === historyModal) { historyModal.classList.add('hidden'); historyModal.classList.remove('flex'); }
-        });
+        document.getElementById('btn-close-history').addEventListener('click', () => historyModal.classList.add('hidden'));
+        historyModal.addEventListener('click', (e) => { if (e.target === historyModal) historyModal.classList.add('hidden'); });
 
         document.getElementById('history-list').addEventListener('click', (e) => {
           const loadBtn = e.target.closest('button[data-hist-load]');
           const waBtn = e.target.closest('button[data-hist-wa]');
+          const waBizBtn = e.target.closest('button[data-hist-wabiz]');
           const delBtn = e.target.closest('button[data-hist-del]');
           if (loadBtn) {
             const item = state.history[Number(loadBtn.dataset.histLoad)];
@@ -916,13 +1143,8 @@
             state.date = item.date;
             state.time = item.time || nowTimeHHMM();
             state.shift = item.shift;
-            if (item.counts) {
-              state.counts = { ...state.counts, ...item.counts };
-            } else if (item.notes || item.coins) {
-              Object.keys(state.counts).forEach((k) => { state.counts[k] = 0; });
-              if (item.notes) Object.keys(item.notes).forEach((k) => { state.counts[k] = item.notes[k]; });
-              if (item.coins) Object.keys(item.coins).forEach((k) => { state.counts[k] = (state.counts[k] || 0) + item.coins[k]; });
-            }
+            if (typeof item.show2000 === 'boolean') state.show2000 = item.show2000;
+            if (item.counts) state.counts = { ...state.counts, ...item.counts };
             state.expenses = Array.isArray(item.expenses) ? item.expenses.map((x) => ({ ...x })) : [];
             state.expected = item.expected || '';
             state.remarks = item.remarks || '';
@@ -931,11 +1153,13 @@
             renderExpenses();
             updateSummariesOnly();
             historyModal.classList.add('hidden');
-            historyModal.classList.remove('flex');
             showToast('Loaded saved tally');
           } else if (waBtn) {
             const item = state.history[Number(waBtn.dataset.histWa)];
-            if (item) openWhatsApp(item.message, state.phone);
+            if (item) openWhatsApp(item.message, state.phone, false);
+          } else if (waBizBtn) {
+            const item = state.history[Number(waBizBtn.dataset.histWabiz)];
+            if (item) openWhatsApp(item.message, state.phone, true);
           } else if (delBtn) {
             state.history.splice(Number(delBtn.dataset.histDel), 1);
             saveHistory();
@@ -948,15 +1172,9 @@
           document.getElementById('contact-name').value = '';
           document.getElementById('contact-number').value = state.phone || '';
           contactModal.classList.remove('hidden');
-          contactModal.classList.add('flex');
         });
-        document.getElementById('btn-cancel-contact').addEventListener('click', () => {
-          contactModal.classList.add('hidden');
-          contactModal.classList.remove('flex');
-        });
-        contactModal.addEventListener('click', (e) => {
-          if (e.target === contactModal) { contactModal.classList.add('hidden'); contactModal.classList.remove('flex'); }
-        });
+        document.getElementById('btn-cancel-contact').addEventListener('click', () => contactModal.classList.add('hidden'));
+        contactModal.addEventListener('click', (e) => { if (e.target === contactModal) contactModal.classList.add('hidden'); });
         document.getElementById('btn-confirm-contact').addEventListener('click', () => {
           const name = document.getElementById('contact-name').value.trim();
           const num = document.getElementById('contact-number').value.replace(/\D/g, '');
@@ -968,7 +1186,6 @@
           syncInputsFromState();
           saveState();
           contactModal.classList.add('hidden');
-          contactModal.classList.remove('flex');
           showToast(`Saved ${name}`);
         });
 
@@ -998,7 +1215,6 @@
       renderHistory();
       updateSummariesOnly();
       initEvents();
-      lucide.createIcons({ attrs: { 'stroke-width': 2 } });
     })();
   </script>
 </body>
